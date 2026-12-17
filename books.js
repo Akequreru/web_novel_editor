@@ -1,7 +1,7 @@
 // 結果の中の保存ボタンの上に、点数の低い2項目に合わせて、楽天の本（A8.net経由のアフィリエイト）を表示する。
 //
 // 本を足す・入れ替える場合は、下の BOOKS だけを書き換える。
-//   BOOKS.novel … 小説の項目ごと（キーは、解析結果の analysis_scores のキー）
+//   BOOKS.novel / BOOKS.poetry … 項目ごと（キーは、解析結果の analysis_scores のキー）
 //   label … 見出しに出す項目名
 //   items … 表示する本（rk() で、A8のリンクを作る）。1回の表示で、この中から1つをランダムに選ぶ。
 //            本を配列 [ rk(...), rk(...) ] にすると、セットとして一緒に表示する
@@ -35,6 +35,53 @@
     }
 
     var BOOKS = {
+        poetry: {
+            metaphor: {
+                label: '比喩・象徴',
+                items: [
+                    rk('book', '722853', '10514586', 'book/cabinet/2479/9784061492479.jpg', 'www11',
+                        'メタファー思考（講談社現代新書）', '瀬戸賢一'),
+                    rk('book', '12175846', '16275288', 'book/cabinet/5631/9784480015631.jpg', 'www11',
+                        '比喩表現の世界 日本語のイメージを読む（筑摩選書）', '中村明')
+                ]
+            },
+            rhythm: {
+                label: 'リズム・韻律',
+                items: [
+                    rk('book', '1309330', '10946906', 'book/cabinet/1220/12203772.jpg', 'www11',
+                        '詩の日本語（中公文庫）', '大岡信'),
+                    rk('book', '16919921', '20493810', 'book/cabinet/1323/9784097251323_1_16.jpg', 'www11',
+                        '二十億光年の孤独', '谷川俊太郎')
+                ]
+            },
+            originality: {
+                label: '独創性',
+                items: [
+                    rk('kobo', '707cf12f9f223b20a38b958dbfcc462d', '11675341', 'rakutenkobo-ebooks/cabinet/8737/2000000238737.jpg', 'www11',
+                        'ランボー『地獄の季節』詩人になりたいあなたへ【電子書籍】', '野村喜和夫'),
+                    rk('book', '12281767', '16399263', 'book/cabinet/2095/9784062882095_1_22.jpg', 'www10',
+                        '今を生きるための現代詩（講談社現代新書）', '渡邊十絲子')
+                ]
+            },
+            depth: {
+                label: '感情の深度',
+                items: [
+                    rk('book', '38283', '10027133', 'book/cabinet/0098/9784005000098_1_2.jpg', 'www11',
+                        '詩のこころを読む（岩波ジュニア新書）', '茨木のり子'),
+                    rk('book', '16014143', '19733600', 'book/cabinet/7066/9784309417066_1_2.jpg', 'www10',
+                        'きみの言い訳は最高の芸術（河出文庫）', '最果タヒ')
+                ]
+            },
+            vocabulary: {
+                label: '文章・語彙',
+                items: [
+                    rk('book', '15496258', '19149874', 'book/cabinet/1511/9784003121511.jpg', 'www15',
+                        '詩の誕生（岩波文庫）', '大岡信'),
+                    rk('book', '4390950', '12055741', 'book/cabinet/3252/9784480423252.jpg', 'www11',
+                        '詩ってなんだろう（ちくま文庫）', '谷川俊太郎')
+                ]
+            }
+        },
         novel: {
             structure: {
                 label: '構成',
@@ -88,12 +135,18 @@
         }
     };
 
+    // 本を登録した項目だけを対象にする（本が空の項目が混ざっても、エラーにしない）
+    function hasBooks(group) {
+        return !!(group && group.items && group.items.length);
+    }
+
     // 点数の低い項目を、低い順に返す。基本は count 個だが、count 番目と同点の項目は、全部含める
     // （例: 最低が3項目で同点なら3項目）。同点の中の並びは、毎回ランダム
     function weakest(kind, scores, count) {
         var table = BOOKS[kind] || {};
         var list = [];
         Object.keys(table).forEach(function (key) {
+            if (!hasBooks(table[key])) { return; }
             var v = Number(scores && scores[key]);
             if (!isNaN(v)) { list.push({ key: key, score: v, r: Math.random() }); }
         });
@@ -146,7 +199,7 @@
     function render(container, kind, scores) {
         container.textContent = '';
         var keys = weakest(kind, scores, 2);
-        if (!keys.length) { return; }
+        if (!keys.length) { container.style.display = 'none'; return; }   // 本がなければ、枠ごと出さない
 
         // 結果と区別できるよう、枠で囲む
         var wrap = el('div', 'max-width:520px;margin:0 auto;padding:16px;text-align:left;' +

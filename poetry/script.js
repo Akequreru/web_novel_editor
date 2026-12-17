@@ -124,6 +124,9 @@ function renderResult(data) {
         cardsContainer.innerHTML += card.outerHTML;
     });
 
+    // 点数の低い項目（同点は全部）に合わせた本を、保存ボタンの上に表示（data-html2canvas-ignore で画像には写さない）
+    if (window.BookRecommend) { BookRecommend.render(document.getElementById('book-recs'), 'poetry', data.analysis_scores); }
+
     resultDiv.classList.remove('hidden');
 }
 
@@ -143,6 +146,7 @@ document.getElementById('analyze-btn').addEventListener('click', async () => {
 
     loading.classList.remove('hidden');
     resultDiv.classList.add('hidden');
+    if (window.BookRecommend) { BookRecommend.clear(document.getElementById('book-recs')); }
     if (exampleTextSection) exampleTextSection.classList.add('hidden');
 
     if (DEBUG_MODE) {
