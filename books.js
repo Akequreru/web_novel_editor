@@ -15,8 +15,11 @@
 // 紙書籍と電子書籍の両方がある本は、bk(紙の rk(...), 電子の rk(...)) の形で登録できる。
 //   ペアで登録された本が1つでも表示される時は、おすすめ欄の上に「紙書籍／電子書籍」の
 //   切り替えボタンが出る（選択は localStorage の bookRecsFormat に保存される）。
-//   ペアの片方が無い本は null を渡す（例: bk(rk(...), null) は紙だけ）。選択中の形式が
-//   無い本は、ある方を表示して「（電子版なし）」等の注記を添える。
+//   ペアの片方が無い本は null を渡す（例: bk(rk(...), null) は紙だけ）。
+//   単一形式しかない本（単体の rk(...) と、片方が null のペア）は、表示行の題名の横に
+//   「紙のみ」「電子のみ」のバッジを付ける。両形式あるペアには付けない。
+//   楽天市場のショップ出品など rk() でリンクを作れない本は、発行済みリンクを
+//   そのまま使う raw() で登録する（紙の本として扱う）。
 //   従来の単体の rk(...) はそのまま使え、切り替えの対象にはならない。
 //
 // 短詩形については、AIが出力する形式（form）に対応する FORM_BOOKS も使う。
@@ -59,16 +62,20 @@
     // どちらの点数の時でも候補に入る。小説の本だけに付け、選定の内部でのみ使う（表示はしない）
     // flavor（任意）: ジャンル本の味付け（isekai / modern_fantasy のサブ分類）。小説のジャンル本
     // だけに付け、選定の内部でのみ使う（表示はしない）
-    function rk(kind, itemId, mobileId, thumb, pixelHost, title, author, level, flavor) {
+    // a8suffix（任意）: 発行時に a8mat の末尾が標準の BWGDT と違った本だけ、その末尾を渡す
+    // （a8mat パラメータと、リダイレクト内の _4BEBOX_9N3QGI_2HOM_XXXX の両方に使う）
+    function rk(kind, itemId, mobileId, thumb, pixelHost, title, author, level, flavor, a8suffix) {
         var s = SHOPS[kind];
+        var mat = a8suffix ? '4BEBOX+9N3QGI+2HOM+' + a8suffix : A8MAT;
+        var matInRedirect = a8suffix ? '4BEBOX_9N3QGI_2HOM_' + a8suffix : '4BEBOX_9N3QGI_2HOM_BWGDT';
         var redirect = 'https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2F' + s.code +
-            '%2Fa26100868163_4BEBOX_9N3QGI_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252F' +
+            '%2Fa26100868163_' + matInRedirect + '%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252F' +
             s.shop + '%252F' + itemId + '%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252F' +
             s.shop + '%252Fi%252F' + mobileId + '%252F%26rafcid%3D' + RAFCID;
         return {
-            href: 'https://rpx.a8.net/svt/ejp?a8mat=' + A8MAT + '&rakuten=y&a8ejpredirect=' + redirect,
+            href: 'https://rpx.a8.net/svt/ejp?a8mat=' + mat + '&rakuten=y&a8ejpredirect=' + redirect,
             img: THUMB + thumb + '?_ex=64x64',
-            pixel: 'https://' + pixelHost + '.a8.net/0.gif?a8mat=' + A8MAT,
+            pixel: 'https://' + pixelHost + '.a8.net/0.gif?a8mat=' + mat,
             title: title,
             author: author,
             format: kind,
@@ -81,6 +88,23 @@
     // 片方しか無い本は、無い方に null を渡す。render 側で、選択中の形式に合わせて表示する
     function bk(paper, ebook) {
         return { pair: true, paper: paper || null, ebook: ebook || null };
+    }
+
+    // 楽天ブックス／Kobo の rk() ではリンクを作れない本（楽天市場のショップ出品など）を、
+    // A8が発行したリンクコードの href とピクセルURLをそのまま使って登録する。
+    // 返り値の形は rk() と同じ（format は 'book' ＝紙の本として扱う）。
+    // サムネイルは楽天ブックス側のパス（thumb）を rk() と同じ形で受ける
+    function raw(href, pixel, thumb, title, author, level, flavor) {
+        return {
+            href: href,
+            img: THUMB + thumb + '?_ex=64x64',
+            pixel: pixel,
+            title: title,
+            author: author,
+            format: 'book',
+            level: level || null,
+            flavor: flavor || null
+        };
     }
 
     function isPair(pick) {
@@ -121,15 +145,12 @@
         }
     }
 
-    // ペアを、選択中の形式で解決する。選択中の形式が無い場合は、ある方と注記を返す
+    // ペアを、選択中の形式で解決する。選択中の形式が無い場合は、ある方を返す
     function resolvePair(pair) {
         var want = currentFormat === 'ebook' ? pair.ebook : pair.paper;
-        if (want) { return { book: want, note: '' }; }
+        if (want) { return { book: want }; }
         var other = currentFormat === 'ebook' ? pair.paper : pair.ebook;
-        if (other) {
-            return { book: other, note: currentFormat === 'ebook' ? '（電子版なし）' : '（紙版なし）' };
-        }
-        return { book: null, note: '' };
+        return { book: other || null };
     }
 
     var BOOKS = {
@@ -139,16 +160,15 @@
                 items: [
                     rk('book', '722853', '10514586', 'book/cabinet/2479/9784061492479.jpg', 'www11',
                         'メタファー思考（講談社現代新書）', '瀬戸賢一'),
-                    rk('book', '12175846', '16275288', 'book/cabinet/5631/9784480015631.jpg', 'www11',
-                        '比喩表現の世界 日本語のイメージを読む（筑摩選書）', '中村明')
+                    bk(rk('book', '18162599', '21547629', 'book/cabinet/4083/9784065394083_1_2.jpg', 'www14',
+                            '比喩表現事典', '中村明'),
+                       rk('kobo', '84ac93dbba35321b8d2a79898201de19', '24659155', 'rakutenkobo-ebooks/cabinet/5279/2000017385279.jpg', 'www19',
+                            '比喩表現事典', '中村明', null, null, 'BW8O1'))
                 ]
             },
             rhythm: {
                 label: 'リズム・韻律',
-                items: [
-                    rk('book', '1309330', '10946906', 'book/cabinet/1220/12203772.jpg', 'www11',
-                        '詩の日本語（中公文庫）', '大岡信')
-                ]
+                items: []
             },
             originality: {
                 label: '独創性',
@@ -218,8 +238,6 @@
             originality: {
                 label: '独創性',
                 items: [
-                    rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
-                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ', 'intro'),
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
                         '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
                     bk(rk('book', '15018558', '18638422', 'book/cabinet/1364/9784121801364.jpg', 'www14',
@@ -276,8 +294,7 @@
                             '実作俳句入門', '藤田湘子'),
                        rk('kobo', '8fc8589234d431e68f48a37aea291186', '21802888', 'rakutenkobo-ebooks/cabinet/3136/2000012223136.jpg', 'www14',
                             '実作俳句入門', '藤田湘子')),
-                    bk(rk('book', '11579837', '15776035', 'book/cabinet/6014/9784046526014.jpg', 'www19',
-                            '一億人の「切れ」入門', '長谷川櫂'),
+                    bk(null,
                        rk('kobo', '41bd3a4f00aa34b99b356e71034cda08', '11617449', 'rakutenkobo-ebooks/cabinet/3755/2000000183755.jpg', 'www19',
                             '一億人の「切れ」入門', '長谷川櫂'))
                 ]
@@ -396,8 +413,7 @@
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
                         '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
-                    bk(rk('book', '16461283', '20133397', 'book/cabinet/9784/9784299009784.jpg', 'www19',
-                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'),
+                    bk(null,
                        rk('kobo', '961d0665e1193265b546b308356017ab', '19500539', 'rakutenkobo-ebooks/cabinet/5375/2000008905375.jpg', 'www19',
                             'クリエイターのためのファンタジー世界構築教典', '宮永忠将'))
                 ]
@@ -520,8 +536,6 @@
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
                         '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
-                    rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
-                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ', 'intro'),
                     bk(rk('book', '15018558', '18638422', 'book/cabinet/1364/9784121801364.jpg', 'www14',
                             '発想法 改版', '川喜田二郎', 'advanced'),
                        rk('kobo', 'cd48694c8ace3f10b28edda0db262924', '18141517', 'rakutenkobo-ebooks/cabinet/6255/2000007226255.jpg', 'www19',
@@ -531,8 +545,6 @@
             originality_theme: {
                 label: 'テーマ',
                 items: [
-                    rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
-                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ', 'intro'),
                     bk(rk('book', '16980182', '20537367', 'book/cabinet/1119/9784845921119_1_6.jpg', 'www19',
                             'テーマからつくる物語創作再入門', 'K.M.ワイランド'),
                        rk('kobo', '42b996c9e02d31cda9c3474676622305', '21247316', 'rakutenkobo-ebooks/cabinet/6063/2000011266063.jpg', 'www19',
@@ -661,8 +673,6 @@
             depth_thought: {
                 label: '思想・テーマ',
                 items: [
-                    rk('book', '1746460', '11328250', 'book/cabinet/7837/78372005.jpg', 'www19',
-                        '現代詩作マニュアル ―詩の森に踏み込むために', '野村喜和夫'),
                     rk('book', '17287918', '20773603', 'book/cabinet/2910/9784469012910_1_7.jpg', 'www14',
                         '［例解］現代レトリック事典', '瀬戸賢一・宮畑一範・小倉雅明 編著')
                 ]
@@ -674,8 +684,7 @@
                             'ことば選び実用辞典', '学研辞典編集部 編'),
                        rk('kobo', '188848ff8af2351bb0e2fe4e21bca638', '19624308', 'rakutenkobo-ebooks/cabinet/9135/2000009119135.jpg', 'www19',
                             'ことば選び実用辞典', '学研辞典編集部 編')),
-                    bk(rk('book', '15635315', '19326579', 'book/cabinet/7021/9784053047021_1_3.jpg', 'www19',
-                            '美しい日本語選び辞典', '学研辞典編集部 編'),
+                    bk(null,
                        rk('kobo', '6514485cfce93062810904294beac16e', '19624307', 'rakutenkobo-ebooks/cabinet/9136/2000009119136.jpg', 'www14',
                             '美しい日本語選び辞典', '学研辞典編集部 編'))
                 ]
@@ -723,8 +732,7 @@
                 items: [
                     rk('book', '894570', '10640750', 'book/cabinet/0276/9784752210276.jpg', 'www14',
                         '短歌の技法（イメージ・比喩）', '嶋岡晨'),
-                    bk(rk('book', '13343862', '17551893', 'book/cabinet/3096/9784537213096.jpg', 'www14',
-                            'はじめてのやさしい短歌のつくりかた', '横山未来子'),
+                    bk(null,
                        rk('kobo', '8c0601354f563366a14701d93547a715', '15112277', 'rakutenkobo-ebooks/cabinet/5332/2000003825332.jpg', 'www19',
                             'はじめてのやさしい短歌のつくりかた', '横山未来子'))
                 ]
@@ -758,8 +766,7 @@
                 items: [
                     rk('book', '16518955', '20183377', 'book/cabinet/4232/9784780424232.jpg', 'www14',
                         '基礎からわかる はじめての短歌', '高田ほのか 監修'),
-                    bk(rk('book', '13343862', '17551893', 'book/cabinet/3096/9784537213096.jpg', 'www14',
-                            'はじめてのやさしい短歌のつくりかた', '横山未来子'),
+                    bk(null,
                        rk('kobo', '8c0601354f563366a14701d93547a715', '15112277', 'rakutenkobo-ebooks/cabinet/5332/2000003825332.jpg', 'www19',
                             'はじめてのやさしい短歌のつくりかた', '横山未来子'))
                 ]
@@ -820,8 +827,7 @@
                     bk(null,
                        rk('kobo', '90c313b742c93a02a65d479810ca5cbb', '11533858', 'rakutenkobo-ebooks/cabinet/2942/2000000062942.jpg', 'www19',
                             '一億人の季語入門', '長谷川櫂')),
-                    bk(rk('book', '15799592', '19499518', 'book/cabinet/4330/9784044004330_1_3.jpg', 'www14',
-                            '合本俳句歳時記 第五版', '角川書店 編'),
+                    bk(null,
                        rk('kobo', 'd1e4dcfc5d323438839f79d121ac0920', '18166020', 'rakutenkobo-ebooks/cabinet/7347/2000007257347.jpg', 'www14',
                             '合本俳句歳時記 第五版', '角川書店 編'))
                 ]
@@ -832,9 +838,7 @@
                     bk(rk('book', '18490335', '21836577', 'book/cabinet/4050/9784255014050_1_2.jpg', 'www19',
                             '夏井いつきの俳句添削事典', '夏井いつき'),
                        rk('kobo', '5b2263ede86731e2a165dd82e5c0e416', '25951903', 'rakutenkobo-ebooks/cabinet/9447/2000019639447.jpg', 'www14',
-                            '夏井いつきの俳句添削事典', '夏井いつき')),
-                    rk('book', '6489609', '13671622', 'book/cabinet/2849/9784046212849.jpg', 'www19',
-                        'わかりやすい俳句推敲入門', '矢野景一')
+                            '夏井いつきの俳句添削事典', '夏井いつき'))
                 ]
             },
             kireji_effect: {
@@ -844,8 +848,7 @@
                             '実作俳句入門', '藤田湘子'),
                        rk('kobo', '8fc8589234d431e68f48a37aea291186', '21802888', 'rakutenkobo-ebooks/cabinet/3136/2000012223136.jpg', 'www14',
                             '実作俳句入門', '藤田湘子')),
-                    bk(rk('book', '11579837', '15776035', 'book/cabinet/6014/9784046526014.jpg', 'www19',
-                            '一億人の「切れ」入門', '長谷川櫂'),
+                    bk(null,
                        rk('kobo', '41bd3a4f00aa34b99b356e71034cda08', '11617449', 'rakutenkobo-ebooks/cabinet/3755/2000000183755.jpg', 'www19',
                             '一億人の「切れ」入門', '長谷川櫂'))
                 ]
@@ -854,9 +857,7 @@
                 label: '間・テンポ',
                 items: [
                     rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
-                        '俳句のルール', '井上泰至 編'),
-                    rk('book', '3680208', '11546319', 'book/cabinet/9427/9784480089427.jpg', 'www14',
-                        '日本語のリズム ―四拍子文化論', '別宮貞徳')
+                        '俳句のルール', '井上泰至 編')
                 ]
             },
             rhythm_goshichi: {
@@ -896,16 +897,12 @@
             },
             shasei_satire: {
                 label: '風刺・機微',
-                items: [
-                    rk('book', '6797627', '13995022', 'book/cabinet/1764/9784006021764_1_3.jpg', 'www14',
-                        '俳句のユーモア', '坪内稔典')
-                ]
+                items: []
             },
             yohaku_cut: {
                 label: '削ぎ落とし',
                 items: [
-                    bk(rk('book', '6754606', '13951879', 'book/cabinet/3823/9784122053823.jpg', 'www14',
-                            '省略の詩学 ―俳句のかたち', '外山滋比古'),
+                    bk(null,
                        rk('kobo', '835161ad24b040e09c9ad138ef263aa5', '17354202', 'rakutenkobo-ebooks/cabinet/7424/2000000217424.jpg', 'www14',
                             '省略の詩学 ―俳句のかたち', '外山滋比古')),
                     rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
@@ -919,8 +916,7 @@
                             'NHK俳句 添削でつかむ！俳句の極意', '高柳克弘'),
                        rk('kobo', '4306daa3a3603dc08bbcd29c94debdab', '22820375', 'rakutenkobo-ebooks/cabinet/7143/2000013837143.jpg', 'www14',
                             'NHK俳句 添削でつかむ！俳句の極意', '高柳克弘')),
-                    bk(rk('book', '6754606', '13951879', 'book/cabinet/3823/9784122053823.jpg', 'www14',
-                            '省略の詩学 ―俳句のかたち', '外山滋比古'),
+                    bk(null,
                        rk('kobo', '835161ad24b040e09c9ad138ef263aa5', '17354202', 'rakutenkobo-ebooks/cabinet/7424/2000000217424.jpg', 'www14',
                             '省略の詩学 ―俳句のかたち', '外山滋比古'))
                 ]
@@ -1078,21 +1074,15 @@
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
                         '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
-                    bk(rk('book', '6877975', '14084584', 'book/cabinet/8660/9784775308660.jpg', 'www19',
-                            '幻想レシピ ファンタジー世界のつくり方', '榎本秋', 'intro'),
-                       null),
-                    bk(rk('book', '16461283', '20133397', 'book/cabinet/9784/9784299009784.jpg', 'www19',
-                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'),
+                    bk(null,
                        rk('kobo', '961d0665e1193265b546b308356017ab', '19500539', 'rakutenkobo-ebooks/cabinet/5375/2000008905375.jpg', 'www19',
                             'クリエイターのためのファンタジー世界構築教典', '宮永忠将')),
                     rk('book', '17792731', '21196825', 'book/cabinet/3120/9784845923120_1_5.jpg', 'www19',
                         '読者を没入させる世界観の作り方', 'ティモシー・ヒクソン', 'advanced'),
-                    bk(rk('book', '17072183', '20606301', 'book/cabinet/9883/9784537219883_1_6.jpg', 'www19',
-                            'ファンタジー＆異世界用語事典', '健部伸明'),
+                    bk(null,
                        rk('kobo', '7474b402441d3758bc7e03e311e18d5e', '20843205', 'rakutenkobo-ebooks/cabinet/0039/2000010830039.jpg', 'www14',
                             'ファンタジー＆異世界用語事典', '健部伸明')),
-                    bk(rk('book', '17865095', '21259640', 'book/cabinet/9192/9784768319192_1_5.jpg', 'www19',
-                            '創作のための魔術＆錬金術用語辞典', '朝里樹'),
+                    bk(null,
                        rk('kobo', '242033ac6ac73a79a882f23196298048', '23632658', 'rakutenkobo-ebooks/cabinet/3767/2000015413767.jpg', 'www19',
                             '創作のための魔術＆錬金術用語辞典', '朝里樹')),
                     rk('book', '17382921', '20853829', 'book/cabinet/3149/9784861403149_1_2.jpg', 'www19',
@@ -1108,12 +1098,15 @@
                         '物語やストーリーを作るための異世界"侵略"計画書', '榎本海月', 'intro', 'cheat'),
                     rk('book', '17987450', '21371131', 'book/cabinet/1022/9784798071022_1_2.jpg', 'www19',
                         '物語やストーリーを作るための異世界"開拓サバイバル"計画書', '榎本海月', 'intro', 'slowlife'),
-                    rk('book', '18064168', '21452645', 'book/cabinet/1039/9784798071039_1_5.jpg', 'www14',
+                    raw('https://rpx.a8.net/svt/ejp?a8mat=4BEBOX+9N3QGI+2HOM+BWGDT&rakuten=y&a8ejpredirect=http%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2F0ea62065.34400275.0ea62066.204f04c0%2Fa26100868163_4BEBOX_9N3QGI_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbookfan%252Fbk-479807103x%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fbookfan%252Fi%252F12987482%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283',
+                        'https://www14.a8.net/0.gif?a8mat=4BEBOX+9N3QGI+2HOM+BWGDT',
+                        'book/cabinet/1039/9784798071039_1_5.jpg',
                         '物語やストーリーを作るための異世界"悪役令嬢"計画書', '榎本海月', 'intro', 'villainess'),
-                    rk('book', '17356766', '20831748', 'book/cabinet/3064/9784861403064.jpg', 'www19',
+                    raw('https://rpx.a8.net/svt/ejp?a8mat=4BEBOX+9N3QGI+2HOM+BW8O1&rakuten=y&a8ejpredirect=http%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2F0ea62065.34400275.0ea62066.204f04c0%2Fa26100868163_4BEBOX_9N3QGI_2HOM_BW8O1%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbooxstore%252Fbk-4861403065%252F%26m%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbooxstore%252Fbk-4861403065%252F',
+                        'https://www14.a8.net/0.gif?a8mat=4BEBOX+9N3QGI+2HOM+BW8O1',
+                        'book/cabinet/3064/9784861403064.jpg',
                         '物語づくりのための黄金パターン 世界観設定編2 異世界ファンタジーのポイント75', '榎本秋 ほか', 'intro'),
-                    bk(rk('book', '17072183', '20606301', 'book/cabinet/9883/9784537219883_1_6.jpg', 'www19',
-                            'ファンタジー＆異世界用語事典', '健部伸明'),
+                    bk(null,
                        rk('kobo', '7474b402441d3758bc7e03e311e18d5e', '20843205', 'rakutenkobo-ebooks/cabinet/0039/2000010830039.jpg', 'www14',
                             'ファンタジー＆異世界用語事典', '健部伸明'))
                 ]
@@ -1129,12 +1122,12 @@
                             'プロの小説家が教える クリエイターのための怪異図鑑', '秀島迅・朝里樹', null, 'occult'),
                        rk('kobo', 'de3f205e892834f1b96bc471a2ecf262', '23807219', 'rakutenkobo-ebooks/cabinet/3650/2000015783650.jpg', 'www19',
                             'プロの小説家が教える クリエイターのための怪異図鑑', '秀島迅・朝里樹', null, 'occult')),
-                    bk(rk('book', '17865095', '21259640', 'book/cabinet/9192/9784768319192_1_5.jpg', 'www19',
-                            '創作のための魔術＆錬金術用語辞典', '朝里樹', null, 'magic'),
+                    bk(null,
                        rk('kobo', '242033ac6ac73a79a882f23196298048', '23632658', 'rakutenkobo-ebooks/cabinet/3767/2000015413767.jpg', 'www19',
                             '創作のための魔術＆錬金術用語辞典', '朝里樹', null, 'magic')),
-                    rk('book', '12255776', '16371316', 'book/cabinet/1764/9784862551764.jpg', 'www14',
-                        '中二病超図鑑', 'レッカ社', 'intro', 'psychic')
+                    bk(null,
+                       rk('kobo', '88abe017dbdc33bfa3043abc8d250230', '11644319', 'rakutenkobo-ebooks/cabinet/9354/2000000209354.jpg', 'www19',
+                            '中二病超図鑑', 'レッカ社', 'intro', 'psychic'))
                 ]
             },
             sf: {
@@ -1160,8 +1153,7 @@
                     bk(rk('book', '6405034', '13594053', 'book/cabinet/5265/9784844135265.jpg', 'www19',
                             '時代小説を書く', '若桜木虔ほか'),
                        null),
-                    bk(rk('book', '17098235', '20626201', 'book/cabinet/3571/9784166613571_1_6.jpg', 'www14',
-                            '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro'),
+                    bk(null,
                        rk('kobo', 'a719bb5a9ea834fcbd0ccded34df2480', '21081153', 'rakutenkobo-ebooks/cabinet/0113/2000011050113.jpg', 'www19',
                             '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro')),
                     bk(rk('book', '12546432', '16696061', 'book/cabinet/8942/9784167838942_1_3.jpg', 'www14',
@@ -1177,12 +1169,10 @@
             horror: {
                 label: 'ホラー',
                 items: [
-                    bk(rk('book', '12704254', '16865466', 'book/cabinet/4898/9784309274898.jpg', 'www14',
-                            '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced'),
+                    bk(null,
                        rk('kobo', 'db1913186a4c34abb167ed981251c3a0', '16383252', 'rakutenkobo-ebooks/cabinet/2776/2000005102776.jpg', 'www14',
                             '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced')),
-                    bk(rk('book', '16634681', '20277951', 'book/cabinet/9120/9784041109120_1_3.jpg', 'www14',
-                            '一生忘れない怖い話の語り方', '吉田悠軌', 'intro'),
+                    bk(null,
                        rk('kobo', 'cee4ab163bc73dcd86963c2f828ac09b', '19921710', 'rakutenkobo-ebooks/cabinet/8486/2000009478486.jpg', 'www14',
                             '一生忘れない怖い話の語り方', '吉田悠軌', 'intro')),
                     bk(rk('book', '17946726', '21334707', 'book/cabinet/3190/9784327453190_1_5.jpg', 'www19',
@@ -1200,8 +1190,7 @@
                 items: [
                     rk('book', '11432523', '15634511', 'book/cabinet/2970/9784875862970.jpg', 'www14',
                         'だれでも書けるコメディシナリオ教室', '丸山智子', 'intro'),
-                    bk(rk('book', '3705202', '11559356', 'book/cabinet/3233/9784087203233_1_2.jpg', 'www19',
-                            '必笑小咄のテクニック', '米原万里', 'intro'),
+                    bk(null,
                        rk('kobo', '0b63510215243e67825322e4366f45a0', '16765542', 'rakutenkobo-ebooks/cabinet/9846/2000002699846.jpg', 'www14',
                             '必笑小咄のテクニック', '米原万里', 'intro'))
                 ]
@@ -1240,15 +1229,7 @@
     // タグ本とは別に1冊追加する（形式名つきのキャプションで出す）。
     // 専用書の無い形式（詩の散文詩・定型詩、俳句の無季、短歌の口語など）は登録しない
     var FORM_BOOKS = {
-        poetry: {
-            free: {
-                label: '自由詩',
-                items: [
-                    rk('book', '1746460', '11328250', 'book/cabinet/7837/78372005.jpg', 'www19',
-                        '現代詩作マニュアル ―詩の森に踏み込むために', '野村喜和夫')
-                ]
-            }
-        },
+        poetry: {},   // 自由詩の専用書は販売終了のため、形式本の枠なし
         haiku: {
             jiyuritsu: {
                 label: '自由律',
@@ -1566,8 +1547,9 @@
         return e;
     }
 
-    // 本1冊分の行（リンク付き）を作る。caption が空でなければ、題名の上に小さく添える
-    function bookRow(b, caption) {
+    // 本1冊分の行（リンク付き）を作る。caption が空でなければ、題名の上に小さく添える。
+    // badge が空でなければ、題名の横に小さなバッジ（「紙のみ」「電子のみ」）を付ける
+    function bookRow(b, caption, badge) {
         var a = el('a', 'display:flex;align-items:center;gap:12px;padding:10px;margin:0 0 8px;' +
             'border:1px solid rgba(128,128,128,0.35);border-radius:6px;background:rgba(255,255,255,0.5);' +
             'text-decoration:none;color:inherit;');
@@ -1586,7 +1568,16 @@
 
         var text = el('div', 'font-size:13px;line-height:1.5;');
         if (caption) { text.appendChild(el('div', 'font-size:11px;color:#777;', caption)); }
-        text.appendChild(el('div', 'font-weight:600;', b.title));
+        var titleLine = el('div', 'font-weight:600;');
+        titleLine.appendChild(document.createTextNode(b.title));
+        // バッジは通常のテキスト要素なので、保存画像（html2canvas）にも写る
+        if (badge) {
+            titleLine.appendChild(el('span',
+                'display:inline-block;margin-left:6px;padding:0 6px;font-size:10px;font-weight:400;' +
+                'line-height:1.7;color:#777;border:1px solid rgba(128,128,128,0.55);border-radius:999px;vertical-align:2px;',
+                badge));
+        }
+        text.appendChild(titleLine);
         text.appendChild(el('div', 'font-size:11px;color:#777;margin-top:2px;', b.author));
         a.appendChild(text);
 
@@ -1725,14 +1716,18 @@
                 var caption = p.caption || ('「' + p.label + '」を伸ばすなら');
                 var shown = i === 0 ? caption : '';
                 var book = b;
+                var badge = '';
                 if (isPair(b)) {
                     var resolved = resolvePair(b);
                     if (!resolved.book) { return; }   // 紙・電子どちらも無いペアは出さない
                     book = resolved.book;
-                    // 選択中の形式が無い本は、ある方を出し、キャプションに注記を添える
-                    if (resolved.note) { shown = shown ? shown + resolved.note : resolved.note; }
+                    // 片方しか無いペアは単一形式の本なので、バッジを付ける
+                    if (!b.paper || !b.ebook) { badge = book.format === 'kobo' ? '電子のみ' : '紙のみ'; }
+                } else {
+                    // ペアでない本は単一形式しかないので、バッジを付ける
+                    badge = b.format === 'kobo' ? '電子のみ' : '紙のみ';
                 }
-                wrap.appendChild(bookRow(book, shown));
+                wrap.appendChild(bookRow(book, shown, badge));
             });
         });
         container.appendChild(wrap);
@@ -1746,5 +1741,5 @@
         if (lastRender && lastRender.container === container) { lastRender = null; }
     }
 
-    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, FORM_BOOKS: FORM_BOOKS, genrePick: genrePick, genreAdvancedPick: genreAdvancedPick, formPick: formPick, senryuBasePick: senryuBasePick, pickFlavor: pickFlavor, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, setFormat: setFormat, getFormat: function () { return currentFormat; } };
+    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, FORM_BOOKS: FORM_BOOKS, genrePick: genrePick, genreAdvancedPick: genreAdvancedPick, formPick: formPick, senryuBasePick: senryuBasePick, pickFlavor: pickFlavor, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, raw: raw, setFormat: setFormat, getFormat: function () { return currentFormat; } };
 })();
