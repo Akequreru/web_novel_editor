@@ -5,6 +5,15 @@
 //   label … 見出しに出す項目名
 //   items … 表示する本（rk() で、A8のリンクを作る）。1回の表示で、この中から1つをランダムに選ぶ。
 //            本を配列 [ rk(...), rk(...) ] にすると、セットとして一緒に表示する
+//
+// 小説については、AIが出力する弱点タグ（weakness_tags）に対応する TAGS.novel も使う。
+//   TAGS の本は BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
+//   タグに対応する本が無い場合は、タグの親項目（タグ名の _ より前）の BOOKS から選ぶ。
+//
+// 小説については、AIが出力するジャンル（genre）に対応する GENRE_BOOKS.novel も使う。
+//   GENRE_BOOKS の本も BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
+//   本が登録されているジャンルだけ、通常の表示に1冊追加する（重複する本は追加しない）。
+//   本が未登録のジャンルは items を空にしておく（カタログ拡大時にここへ足す）。
 (function () {
     'use strict';
 
@@ -135,6 +144,191 @@
         }
     };
 
+    // 小説用の弱点タグ → 本の対応（タグは main.py の weakness_tags の固定語彙と一致させること）
+    var TAGS = {
+        novel: {
+            structure_plot: {
+                label: 'プロット',
+                items: [
+                    rk('book', '6810294', '14007088', 'book/cabinet/0564/9784845910564_1_8.jpg', 'www17',
+                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー'),
+                    rk('kobo', 'de0ec4e365db319db777d4e64ee36057', '17630053', 'rakutenkobo-ebooks/cabinet/6960/2000006656960.jpg', 'www17',
+                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド')
+                ]
+            },
+            structure_pacing: {
+                label: 'テンポ・場面転換',
+                items: [
+                    rk('book', '6810294', '14007088', 'book/cabinet/0564/9784845910564_1_8.jpg', 'www17',
+                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー')
+                ]
+            },
+            structure_world: {
+                label: '世界観の出し方',
+                items: [
+                    rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
+                        '物語を作る人のための 世界観設定ノート', '榎本秋')
+                ]
+            },
+            structure_ending: {
+                label: 'オチ・伏線回収',
+                items: [
+                    rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー')
+                ]
+            },
+            character_motivation: {
+                label: '動機づくり',
+                items: [
+                    rk('kobo', '6abb9f980643342385688dd644d625e9', '19307291', 'rakutenkobo-ebooks/cabinet/2934/2000008672934.jpg', 'www13',
+                        'キャラクターからつくる物語創作再入門【電子書籍】', 'K.M.ワイランド')
+                ]
+            },
+            character_emotion: {
+                label: '感情表現',
+                items: [
+                    rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www13',
+                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン'),
+                    [   // 配列にした本は、セットとして、必ず一緒に表示する
+                        rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                        rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
+                    ]
+                ]
+            },
+            character_dialogue: {
+                label: '会話の個性',
+                items: [
+                    [   // 配列にした本は、セットとして、必ず一緒に表示する
+                        rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                        rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
+                    ]
+                ]
+            },
+            character_relationship: {
+                label: 'キャラクターの関係性',
+                items: [
+                    rk('kobo', '6abb9f980643342385688dd644d625e9', '19307291', 'rakutenkobo-ebooks/cabinet/2934/2000008672934.jpg', 'www13',
+                        'キャラクターからつくる物語創作再入門【電子書籍】', 'K.M.ワイランド'),
+                    [   // 配列にした本は、セットとして、必ず一緒に表示する
+                        rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                        rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
+                    ]
+                ]
+            },
+            writing_description: {
+                label: '描写',
+                items: [
+                    rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www13',
+                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン'),
+                    rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                ]
+            },
+            writing_style: {
+                label: '文体・リズム',
+                items: [
+                    rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                ]
+            },
+            writing_pov: {
+                label: '視点',
+                items: [
+                    rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                ]
+            },
+            originality_setting: {
+                label: '設定の新規性',
+                items: [
+                    rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
+                        '物語を作る人のための 世界観設定ノート', '榎本秋'),
+                    rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
+                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ')
+                ]
+            },
+            originality_theme: {
+                label: 'テーマ',
+                items: [
+                    rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
+                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ')
+                ]
+            },
+            logic_consistency: {
+                label: '設定の整合性',
+                items: [
+                    rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー')
+                ]
+            },
+            logic_causality: {
+                label: '因果関係',
+                items: [
+                    rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー')
+                ]
+            },
+            logic_mystery: {
+                label: 'ミステリーの仕掛け',
+                items: [
+                    rk('book', '13396967', '17613460', 'book/cabinet/4012/9784344424012_1_3.jpg', 'www13',
+                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
+                ]
+            }
+        }
+    };
+
+    // 小説用のジャンル → 本の対応（ジャンル名は main.py の genre の固定語彙と一致させること）
+    // 本が未登録のジャンルは items を空にする。空のジャンルでは何も追加表示しない
+    var GENRE_BOOKS = {
+        novel: {
+            mystery: {
+                label: 'ミステリー',
+                items: [
+                    rk('book', '13396967', '17613460', 'book/cabinet/4012/9784344424012_1_3.jpg', 'www13',
+                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
+                ]
+            },
+            fantasy: {
+                label: 'ファンタジー',
+                items: [
+                    rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
+                        '物語を作る人のための 世界観設定ノート', '榎本秋')
+                ]
+            },
+            romance: {
+                label: '恋愛',
+                items: []
+            },
+            sf: {
+                label: 'SF',
+                items: []
+            },
+            historical: {
+                label: '歴史',
+                items: []
+            },
+            horror: {
+                label: 'ホラー',
+                items: []
+            },
+            contemporary: {
+                label: '現代',
+                items: []
+            },
+            other: {
+                label: 'その他',
+                items: []
+            }
+        }
+    };
+
     // 本を登録した項目だけを対象にする（本が空の項目が混ざっても、エラーにしない）
     function hasBooks(group) {
         return !!(group && group.items && group.items.length);
@@ -154,6 +348,74 @@
         if (list.length <= count) { return list.map(function (x) { return x.key; }); }
         var border = list[count - 1].score;
         return list.filter(function (x) { return x.score <= border; }).map(function (x) { return x.key; });
+    }
+
+    // 「ミステリーの書き方」はジャンル固有の本なので、ミステリー作品の時だけ候補に入れる
+    var MYSTERY_TITLE = 'ミステリーの書き方（幻冬舎文庫）';
+
+    function isMysteryPick(pick) {
+        var books = Array.isArray(pick) ? pick : [pick];
+        return books.some(function (b) { return b && b.title === MYSTERY_TITLE; });
+    }
+
+    function mysteryAllowed(extra, tags) {
+        if (extra && extra.genre === 'mystery') { return true; }
+        return !!(tags && tags.indexOf('logic_mystery') >= 0);
+    }
+
+    // items から1つ（セットはセットのまま）ランダムに選ぶ。ミステリー本は許可時のみ候補に入れる
+    function pickFromItems(items, extra, tags) {
+        var pool = (items || []).filter(function (pick) {
+            return !isMysteryPick(pick) || mysteryAllowed(extra, tags);
+        });
+        if (!pool.length) { return null; }
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        return Array.isArray(pick) ? pick : [pick];
+    }
+
+    // extra.weaknessTags のうち、タグ対応か親項目フォールバックで本を引けるものを、重複なく返す
+    function validTags(extra) {
+        if (!extra || !Array.isArray(extra.weaknessTags)) { return []; }
+        var out = [];
+        extra.weaknessTags.forEach(function (tag) {
+            if (typeof tag !== 'string' || out.indexOf(tag) >= 0) { return; }
+            var parent = tag.split('_')[0];
+            if (hasBooks((TAGS.novel || {})[tag]) || hasBooks((BOOKS.novel || {})[parent])) {
+                out.push(tag);
+            }
+        });
+        return out;
+    }
+
+    // 1つのタグについて { tag, label, books } を返す。タグ対応に本が無ければ親項目の BOOKS から選ぶ
+    function tagPick(tag, extra, tags) {
+        var group = (TAGS.novel || {})[tag];
+        if (hasBooks(group)) {
+            var books = pickFromItems(group.items, extra, tags);
+            if (books) { return { tag: tag, label: group.label, books: books }; }
+        }
+        var parentGroup = (BOOKS.novel || {})[tag.split('_')[0]];
+        if (hasBooks(parentGroup)) {
+            var fallback = pickFromItems(parentGroup.items, extra, tags);
+            if (fallback) { return { tag: tag, label: parentGroup.label, books: fallback }; }
+        }
+        return null;
+    }
+
+    // ジャンル本の追加分 { label, caption, books } を返す（小説のみ）。
+    // ジャンルに対応する本が無い場合と、選ばれた本が既に表示中（タイトル一致）の場合は null
+    function genrePick(extra, picks) {
+        var group = (GENRE_BOOKS.novel || {})[extra && extra.genre];
+        if (!hasBooks(group)) { return null; }
+        var books = pickFromItems(group.items, extra, []);
+        if (!books) { return null; }
+        var shownTitles = [];
+        (picks || []).forEach(function (p) {
+            p.books.forEach(function (b) { shownTitles.push(b.title); });
+        });
+        var alreadyShown = books.some(function (b) { return shownTitles.indexOf(b.title) >= 0; });
+        if (alreadyShown) { return null; }
+        return { label: group.label, caption: '『' + group.label + '』を書くなら', books: books };
     }
 
     function el(tag, css, text) {
@@ -195,11 +457,40 @@
     }
 
     // container に、おすすめの本を描く。scores は analysis_scores
-    // 点数の低い2項目（同点は全部）から、1冊ずつ（その項目の本の中からランダムに）選ぶ
-    function render(container, kind, scores) {
+    // extra = { weaknessTags, genre } は任意（小説のみ）。
+    // 小説で有効な weaknessTags があれば先頭2タグから1冊ずつ選ぶ。無ければ従来方式
+    // （点数の低い2項目・同点は全部から1冊ずつランダム）。
+    // どちらの方式でも「ミステリーの書き方」は genre が mystery の時か
+    // logic_mystery タグがある時だけ候補に入れる。
+    // 小説では、genre に対応するジャンル本（GENRE_BOOKS）があれば、通常の表示
+    // （最大2つ）に1冊追加する。既に表示中の本は追加しない。
+    function render(container, kind, scores, extra) {
         container.textContent = '';
-        var keys = weakest(kind, scores, 2);
-        if (!keys.length) { container.style.display = 'none'; return; }   // 本がなければ、枠ごと出さない
+        extra = extra || {};
+        var tags = (kind === 'novel') ? validTags(extra) : [];
+        var picks = [];
+        var byTags = false;
+
+        if (tags.length) {
+            byTags = true;
+            tags.slice(0, 2).forEach(function (tag) {
+                var p = tagPick(tag, extra, tags);
+                if (p) { picks.push(p); }
+            });
+        }
+        if (!picks.length) {
+            byTags = false;
+            weakest(kind, scores, 2).forEach(function (key) {
+                var group = BOOKS[kind][key];
+                var books = pickFromItems(group.items, extra, tags);
+                if (books) { picks.push({ label: group.label, books: books }); }
+            });
+        }
+        if (kind === 'novel') {
+            var g = genrePick(extra, picks);
+            if (g) { picks.push(g); }
+        }
+        if (!picks.length) { container.style.display = 'none'; return; }   // 本がなければ、枠ごと出さない
 
         // 結果と区別できるよう、枠で囲む
         var wrap = el('div', 'max-width:520px;margin:0 auto;padding:16px;text-align:left;' +
@@ -207,15 +498,16 @@
         wrap.appendChild(el('div', 'font-size:11px;letter-spacing:0.15em;color:#999;margin:0 0 4px;', 'PR'));
         wrap.appendChild(el('h3', 'margin:0 0 4px;font-size:16px;', '学ぶならこれ！'));
         wrap.appendChild(el('p', 'margin:0 0 10px;font-size:12px;color:#777;',
-            '今回、点数が低かった項目に合わせた、おすすめの本です。'));
+            byTags
+                ? '今回の分析で見えた弱点に合わせた、おすすめの本です。'
+                : '今回、点数が低かった項目に合わせた、おすすめの本です。'));
 
-        keys.forEach(function (key) {
-            var group = BOOKS[kind][key];
-            var pick = group.items[Math.floor(Math.random() * group.items.length)];
-            var books = Array.isArray(pick) ? pick : [pick];
-            books.forEach(function (b, i) {
-                // 「〜を伸ばすなら」は、セットの先頭の本にだけ付ける
-                wrap.appendChild(bookRow(b, i === 0 ? '「' + group.label + '」を伸ばすなら' : ''));
+        picks.forEach(function (p) {
+            p.books.forEach(function (b, i) {
+                // キャプションは、セットの先頭の本にだけ付ける
+                // （通常は「〜を伸ばすなら」、ジャンル本は p.caption の「『〜』を書くなら」）
+                var caption = p.caption || ('「' + p.label + '」を伸ばすなら');
+                wrap.appendChild(bookRow(b, i === 0 ? caption : ''));
             });
         });
         container.appendChild(wrap);
@@ -228,5 +520,5 @@
         container.style.cssText = '';
     }
 
-    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS };
+    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, genrePick: genrePick, tagPick: tagPick, validTags: validTags };
 })();

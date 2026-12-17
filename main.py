@@ -30,6 +30,39 @@ client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY")) # getenvよりen
 # 使用モデルと思考の設定（全エンドポイント共通）。思考は軽く制限してコストを抑える
 MODEL_NAME = 'gemini-3.1-flash-lite'
 THINKING_CONFIG = types.ThinkingConfig(thinking_level='low')
+
+# 小説下読みの weakness_tags / genre の許可リスト（プロンプトの固定語彙と一致させること）
+ALLOWED_WEAKNESS_TAGS = (
+    "structure_plot", "structure_pacing", "structure_world", "structure_ending",
+    "character_motivation", "character_emotion", "character_dialogue", "character_relationship",
+    "writing_description", "writing_style", "writing_pov",
+    "originality_setting", "originality_theme",
+    "logic_consistency", "logic_causality", "logic_mystery",
+)
+ALLOWED_GENRES = (
+    "mystery", "fantasy", "romance", "sf", "historical", "horror", "contemporary", "other",
+)
+
+
+def sanitize_novel_result(data):
+    """小説下読みの結果に含まれる weakness_tags / genre を許可リストで整える。
+
+    フィールドが無い・型が違う場合でも壊れないよう、weakness_tags=[] / genre="other" を補う。
+    """
+    if not isinstance(data, dict):
+        return data
+    cleaned = []
+    tags = data.get("weakness_tags")
+    if isinstance(tags, list):
+        for tag in tags:
+            if isinstance(tag, str) and tag in ALLOWED_WEAKNESS_TAGS and tag not in cleaned:
+                cleaned.append(tag)
+                if len(cleaned) >= 3:
+                    break
+    data["weakness_tags"] = cleaned
+    genre = data.get("genre")
+    data["genre"] = genre if isinstance(genre, str) and genre in ALLOWED_GENRES else "other"
+    return data
 # =================
 # 小説用
 # =================
@@ -70,6 +103,18 @@ SYSTEM_PROMPT_NOVEL ="""
 
 4.総括（Summary）: 4人の読者の反応と編集者の分析を統合し、この作品の「意識すべきターゲット層（年齢、職業、生い立ちなど）」、「今すぐ直すべき最優先事項」と「作品の可能性」を500文字程度で総括してください。
 
+5.弱点タグ（weakness_tags）とジャンル（genre）: おすすめの本を選ぶために使います。
+・weakness_tags は、以下の固定語彙の中からのみ選んでください。語彙にないタグを新しく作らないでください。
+  structure_plot（プロット・起承転結）, structure_pacing（テンポ・場面転換）, structure_world（世界観・設定の出し方）, structure_ending（オチ・伏線回収）,
+  character_motivation（動機）, character_emotion（感情表現）, character_dialogue（会話の個性）, character_relationship（関係性）,
+  writing_description（描写）, writing_style（文体・地の文のリズム）, writing_pov（視点）,
+  originality_setting（設定の新規性）, originality_theme（テーマ）,
+  logic_consistency（設定の整合性）, logic_causality（因果関係）, logic_mystery（ミステリーの仕掛け・トリック）
+・選び方: 点数の低い項目と、編集者分析の「悪い点」に対応するものを、優先度順に最大3つまで選んでください。
+・logic_mystery は、ミステリー／推理作品で、その仕掛けやトリックが弱点の時にだけ選んでください。それ以外の作品では選ばないでください。
+・genre は、作品のジャンルを以下の語彙から1つだけ選んでください。
+  mystery, fantasy, romance, sf, historical, horror, contemporary, other
+
 【出力フォーマット】
 以下のJSONフォーマットのみで出力してください。
 
@@ -78,6 +123,8 @@ JSON
   "analysis_scores": {
     "structure": 0, "character": 0, "writing": 0, "originality": 0, "logic": 0
   },
+  "weakness_tags": ["character_motivation", "structure_plot"],
+  "genre": "other",
   "editor": {
     "good": ["", "", "", "", ""],
     "bad": ["", "", "", "", ""]
@@ -498,7 +545,7 @@ async def analyze_novel(request: Request = None, text: str = Form(None), file: U
             ),
             contents=f"[[TEXT_START]]\n{content}\n[[TEXT_END]]"
         )
-        return json.loads(clean_json_text(response.text))
+        return sanitize_novel_result(json.loads(clean_json_text(response.text)))
     except Exception as e:
         return {"error": f"解析に失敗しました: {str(e)}"}
 
