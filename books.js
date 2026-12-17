@@ -872,6 +872,9 @@
         img.src = b.img;
         img.alt = '';
         img.loading = 'lazy';
+        // 表紙画像は楽天CDNのCORS制限で保存画像に写せないため、画像保存からは除外する
+        // （タイトル・著者などのテキストだけが写る）
+        if (img.setAttribute) { img.setAttribute('data-html2canvas-ignore', 'true'); }
         a.appendChild(img);
 
         var text = el('div', 'font-size:13px;line-height:1.5;');
@@ -905,6 +908,8 @@
     // 「紙書籍／電子書籍」の切り替えボタンを作る。押すと選択を保存して再描画する
     function formatToggle() {
         var box = el('div', 'margin:0 0 10px;');
+        // 切り替えボタンはUI部品なので、保存画像には写さない
+        if (box.setAttribute) { box.setAttribute('data-html2canvas-ignore', 'true'); }
         [['paper', '紙書籍'], ['ebook', '電子書籍']].forEach(function (pair) {
             var active = currentFormat === pair[0];
             var btn = el('button',

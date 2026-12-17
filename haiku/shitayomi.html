@@ -231,8 +231,8 @@
                 </div>
             </div>
 
-            <!-- おすすめの本（楽天・A8）：保存ボタンの上に表示するが、data-html2canvas-ignore で画像保存・共有には写さない。本が未登録の間は、何も出ない -->
-            <div id="book-recs" class="ad-slot" data-html2canvas-ignore="true"></div>
+            <!-- おすすめの本（楽天・A8）：保存ボタンの上に表示し、画像保存にもテキスト情報は写す（表紙画像と紙／電子切り替えボタンは books.js 側で data-html2canvas-ignore を付けて除外する）。本が未登録の間は、何も出ない -->
+            <div id="book-recs" class="ad-slot"></div>
 
             <div class="save-area">
                 <button id="save-image-btn">画像(JPG)をダウンロード</button>
