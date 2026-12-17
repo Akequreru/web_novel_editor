@@ -40,8 +40,16 @@ ALLOWED_WEAKNESS_TAGS = (
     "logic_consistency", "logic_causality", "logic_mystery",
 )
 ALLOWED_GENRES = (
-    "mystery", "fantasy", "romance", "sf", "historical", "horror", "contemporary", "other",
+    "mystery", "fantasy", "isekai", "modern_fantasy", "sf", "romance", "love_comedy",
+    "historical", "horror", "youth", "comedy", "contemporary", "other",
 )
+
+# 小説の flavors（ジャンル本の出し分けに使う「味付け」）の許可リスト。
+# genre が isekai / modern_fantasy の時だけ意味を持ち、それ以外では空配列に正規化する
+ALLOWED_FLAVORS = {
+    "isekai": ("cheat", "slowlife", "villainess", "classic"),
+    "modern_fantasy": ("occult", "magic", "psychic"),
+}
 
 # 詩・短歌・俳句の weakness_tags の許可リスト（各プロンプトの固定語彙と一致させること）
 ALLOWED_POETRY_WEAKNESS_TAGS = (
@@ -103,16 +111,37 @@ def sanitize_haiku_result(data):
     return sanitize_weakness_tags(data, ALLOWED_HAIKU_WEAKNESS_TAGS)
 
 
-def sanitize_novel_result(data):
-    """小説下読みの結果に含まれる weakness_tags / genre を許可リストで整える。
+def _clean_flavors(data, genre):
+    """flavors を genre ごとの許可リストで整える（重複除去・最大2つ・文字列以外除去）。
 
-    フィールドが無い・型が違う場合でも壊れないよう、weakness_tags=[] / genre="other" を補う。
+    flavors が意味を持つのは genre が isekai / modern_fantasy の時だけ。
+    それ以外の genre では空配列に正規化する。フィールドが無い・型が違う場合でも壊れない。
+    """
+    cleaned = []
+    allowed = ALLOWED_FLAVORS.get(genre)
+    flavors = data.get("flavors")
+    if allowed and isinstance(flavors, list):
+        for flavor in flavors:
+            if isinstance(flavor, str) and flavor in allowed and flavor not in cleaned:
+                cleaned.append(flavor)
+                if len(cleaned) >= 2:
+                    break
+    data["flavors"] = cleaned
+    return data
+
+
+def sanitize_novel_result(data):
+    """小説下読みの結果に含まれる weakness_tags / genre / flavors を許可リストで整える。
+
+    フィールドが無い・型が違う場合でも壊れないよう、weakness_tags=[] / genre="other" /
+    flavors=[] を補う。
     """
     if not isinstance(data, dict):
         return data
     _clean_weakness_tags(data, ALLOWED_WEAKNESS_TAGS)
     genre = data.get("genre")
     data["genre"] = genre if isinstance(genre, str) and genre in ALLOWED_GENRES else "other"
+    _clean_flavors(data, data["genre"])
     return data
 # =================
 # 小説用
@@ -154,7 +183,7 @@ SYSTEM_PROMPT_NOVEL ="""
 
 4.総括（Summary）: 4人の読者の反応と編集者の分析を統合し、この作品の「意識すべきターゲット層（年齢、職業、生い立ちなど）」、「今すぐ直すべき最優先事項」と「作品の可能性」を500文字程度で総括してください。
 
-5.弱点タグ（weakness_tags）とジャンル（genre）: おすすめの本を選ぶために使います。
+5.弱点タグ（weakness_tags）とジャンル（genre）と味付け（flavors）: おすすめの本を選ぶために使います。
 ・weakness_tags は、以下の固定語彙の中からのみ選んでください。語彙にないタグを新しく作らないでください。
   structure_plot（プロット・起承転結）, structure_pacing（テンポ・場面転換）, structure_world（世界観・設定の出し方）, structure_ending（オチ・伏線回収）,
   character_motivation（動機）, character_emotion（感情表現）, character_dialogue（会話の個性）, character_relationship（関係性）,
@@ -164,7 +193,22 @@ SYSTEM_PROMPT_NOVEL ="""
 ・選び方: 点数の低い項目と、編集者分析の「悪い点」に対応するものを、優先度順に最大3つまで選んでください。
 ・logic_mystery は、ミステリー／推理作品で、その仕掛けやトリックが弱点の時にだけ選んでください。それ以外の作品では選ばないでください。
 ・genre は、作品のジャンルを以下の語彙から1つだけ選んでください。
-  mystery, fantasy, romance, sf, historical, horror, contemporary, other
+  mystery（推理・謎解きが中心。サスペンスを含む）,
+  fantasy（異世界でも現代でもない純ファンタジー。架空世界の王道ファンタジーなど）,
+  isekai（舞台が異世界。転生・転移・召喚などを含む。恋愛要素が強くても、舞台が異世界なら isekai を優先してください）,
+  modern_fantasy（現実の現代を舞台に、魔法・呪術・超能力・怪異などの超常が存在する）,
+  sf（SF）,
+  romance（シリアスな恋愛が主軸）,
+  love_comedy（恋愛が主軸で、笑い・コメディ要素が中心）,
+  historical（歴史・時代もの。伝奇を含む）,
+  horror（ホラー）,
+  youth（学校・学園や若者の青春が中心で、恋愛が主題でないもの）,
+  comedy（笑いが作品の主軸）,
+  contemporary（超常・ミステリー・恋愛などのジャンル要素を持たない現代ドラマに限る）,
+  other（上記のどれにも当てはまらない）
+・flavors は、ジャンル本の出し分けに使う「味付け」のサブ分類です。genre が isekai または modern_fantasy の時だけ、当てはまるものを以下の語彙から優先度順に最大2つまで選んでください。当てはまるものが無ければ空配列にしてください。それ以外の genre の時は、必ず空配列にしてください。語彙にないものを新しく作らないでください。
+  isekai の語彙: cheat（チート・成り上がり・ざまぁ系）, slowlife（スローライフ・開拓・領地経営）, villainess（悪役令嬢・女性向け転生）, classic（王道冒険）
+  modern_fantasy の語彙: occult（呪術・怪異・伝奇）, magic（魔法・黒魔術・西洋魔術）, psychic（超能力・異能バトル）
 
 【出力フォーマット】
 以下のJSONフォーマットのみで出力してください。
@@ -176,6 +220,7 @@ JSON
   },
   "weakness_tags": ["character_motivation", "structure_plot"],
   "genre": "other",
+  "flavors": [],
   "editor": {
     "good": ["", "", "", "", ""],
     "bad": ["", "", "", "", ""]

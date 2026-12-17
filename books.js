@@ -27,7 +27,13 @@
 // 小説の本には、難易度の level（rk() の第8引数）を付けられる。
 //   その項目の点数が低い（3以下）時は入門（'intro'）、中程度（4〜6）の時は応用（'advanced'）の
 //   本を優先して出す。level を付けていない本は「中間」として、どちらの時でも候補に入る。
-//   ジャンル本の枠は level の対象外（従来通りランダム）。詩・短歌・俳句の本には付けない。
+//   弱点タグが無い作品では、ジャンル本のプールから上級（'advanced'）の本だけを出す。
+//   詩・短歌・俳句の本には付けない。
+//
+// 小説のジャンル本には、味付け flavor（rk() の第9引数）を付けられる。
+//   AIが出力する flavors（isekai / modern_fantasy のサブ分類）と一致する本を優先して出す。
+//   flavor を付けていない本は「総合本」として、味付け一致の本の次の段で候補に入る。
+//   flavor は選定の内部でのみ使う（表示はしない）。
 (function () {
     'use strict';
 
@@ -44,7 +50,9 @@
     // A8が発行したリンクと同じ形のURLを作る。itemId=商品ページの番号、mobileId=スマホ用ページの番号
     // level（任意）: 'intro'＝入門・基礎、'advanced'＝実践・応用。省略した本は「中間」として扱い、
     // どちらの点数の時でも候補に入る。小説の本だけに付け、選定の内部でのみ使う（表示はしない）
-    function rk(kind, itemId, mobileId, thumb, pixelHost, title, author, level) {
+    // flavor（任意）: ジャンル本の味付け（isekai / modern_fantasy のサブ分類）。小説のジャンル本
+    // だけに付け、選定の内部でのみ使う（表示はしない）
+    function rk(kind, itemId, mobileId, thumb, pixelHost, title, author, level, flavor) {
         var s = SHOPS[kind];
         var redirect = 'https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2F' + s.code +
             '%2Fa26100868163_4BEBOX_9N3QGI_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252F' +
@@ -57,7 +65,8 @@
             title: title,
             author: author,
             format: kind,
-            level: level || null
+            level: level || null,
+            flavor: flavor || null
         };
     }
 
@@ -614,6 +623,7 @@
 
     // 小説用のジャンル → 本の対応（ジャンル名は main.py の genre の固定語彙と一致させること）
     // 本が未登録のジャンルは items を空にする。空のジャンルでは何も追加表示しない
+    // isekai / modern_fantasy の本には flavor（味付け）を付け、AIの flavors と一致する本を優先する
     var GENRE_BOOKS = {
         novel: {
             mystery: {
@@ -628,7 +638,15 @@
                     bk(rk('book', '17719619', '21137265', 'book/cabinet/4699/9784122074699_1_2.jpg', 'www19',
                             '推理小説作法 増補新版', '土屋隆夫'),
                        rk('kobo', '0dee5412ab3e30a8bfbe0a26f6c81ff0', '23088478', 'rakutenkobo-ebooks/cabinet/3759/2000014313759.jpg', 'www14',
-                            '推理小説作法 増補新版', '土屋隆夫'))
+                            '推理小説作法 増補新版', '土屋隆夫')),
+                    bk(rk('book', '14003313', '17895949', 'book/cabinet/0001/9784413230001.jpg', 'www19',
+                            'ミステリー小説を書くコツと裏ワザ', '若桜木虔', 'advanced'),
+                       rk('kobo', 'ff1f6b9f0b2738868d07396e522c6561', '16701770', 'rakutenkobo-ebooks/cabinet/6732/2000004556732.jpg', 'www14',
+                            'ミステリー小説を書くコツと裏ワザ', '若桜木虔', 'advanced')),
+                    bk(rk('book', '15056132', '18675502', 'book/cabinet/1034/9784865651034.jpg', 'www14',
+                            'ミステリーの書き方 17のレッスン', '柏田道夫', 'intro'),
+                       rk('kobo', 'ebdd214a7ac539629fb982d0006c92c2', '20158573', 'rakutenkobo-ebooks/cabinet/9125/2000009849125.jpg', 'www14',
+                            'ミステリーの書き方 17のレッスン', '柏田道夫', 'intro'))
                 ]
             },
             fantasy: {
@@ -642,12 +660,58 @@
                     bk(rk('book', '16461283', '20133397', 'book/cabinet/9784/9784299009784.jpg', 'www19',
                             'クリエイターのためのファンタジー世界構築教典', '宮永忠将'),
                        rk('kobo', '961d0665e1193265b546b308356017ab', '19500539', 'rakutenkobo-ebooks/cabinet/5375/2000008905375.jpg', 'www19',
-                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'))
+                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将')),
+                    rk('book', '17792731', '21196825', 'book/cabinet/3120/9784845923120_1_5.jpg', 'www19',
+                        '読者を没入させる世界観の作り方', 'ティモシー・ヒクソン', 'advanced'),
+                    bk(rk('book', '17072183', '20606301', 'book/cabinet/9883/9784537219883_1_6.jpg', 'www19',
+                            'ファンタジー＆異世界用語事典', '健部伸明'),
+                       rk('kobo', '7474b402441d3758bc7e03e311e18d5e', '20843205', 'rakutenkobo-ebooks/cabinet/0039/2000010830039.jpg', 'www14',
+                            'ファンタジー＆異世界用語事典', '健部伸明')),
+                    bk(rk('book', '17865095', '21259640', 'book/cabinet/9192/9784768319192_1_5.jpg', 'www19',
+                            '創作のための魔術＆錬金術用語辞典', '朝里樹'),
+                       rk('kobo', '242033ac6ac73a79a882f23196298048', '23632658', 'rakutenkobo-ebooks/cabinet/3767/2000015413767.jpg', 'www19',
+                            '創作のための魔術＆錬金術用語辞典', '朝里樹')),
+                    rk('book', '17382921', '20853829', 'book/cabinet/3149/9784861403149_1_2.jpg', 'www19',
+                        '物語づくりのための黄金パターン 世界観設定編3 中世ヨーロッパのポイント24', '榎本秋 ほか', 'intro')
                 ]
             },
-            romance: {
-                label: '恋愛',
-                items: []
+            isekai: {
+                label: '異世界（ハイファンタジー）',
+                items: [
+                    rk('book', '16669003', '20304164', 'book/cabinet/0986/9784297120986.jpg', 'www14',
+                        'マンガ・イラスト・ゲームを面白くする異世界設定のつくり方', '榎本秋', 'intro'),
+                    rk('book', '17988154', '21371801', 'book/cabinet/1015/9784798071015_1_3.jpg', 'www19',
+                        '物語やストーリーを作るための異世界"侵略"計画書', '榎本海月', 'intro', 'cheat'),
+                    rk('book', '17987450', '21371131', 'book/cabinet/1022/9784798071022_1_2.jpg', 'www19',
+                        '物語やストーリーを作るための異世界"開拓サバイバル"計画書', '榎本海月', 'intro', 'slowlife'),
+                    rk('book', '18064168', '21452645', 'book/cabinet/1039/9784798071039_1_5.jpg', 'www14',
+                        '物語やストーリーを作るための異世界"悪役令嬢"計画書', '榎本海月', 'intro', 'villainess'),
+                    rk('book', '17356766', '20831748', 'book/cabinet/3064/9784861403064.jpg', 'www19',
+                        '物語づくりのための黄金パターン 世界観設定編2 異世界ファンタジーのポイント75', '榎本秋 ほか', 'intro'),
+                    bk(rk('book', '17072183', '20606301', 'book/cabinet/9883/9784537219883_1_6.jpg', 'www19',
+                            'ファンタジー＆異世界用語事典', '健部伸明'),
+                       rk('kobo', '7474b402441d3758bc7e03e311e18d5e', '20843205', 'rakutenkobo-ebooks/cabinet/0039/2000010830039.jpg', 'www14',
+                            'ファンタジー＆異世界用語事典', '健部伸明'))
+                ]
+            },
+            modern_fantasy: {
+                label: '現代ファンタジー（ローファンタジー）',
+                items: [
+                    bk(rk('book', '17501185', '20956136', 'book/cabinet/7846/9784768317846_1_3.jpg', 'www19',
+                            '創作のための呪術用語辞典', '朝里樹', null, 'occult'),
+                       rk('kobo', '7d67747e278534089bd49ff5ad00f223', '22441412', 'rakutenkobo-ebooks/cabinet/5087/2000013185087.jpg', 'www14',
+                            '創作のための呪術用語辞典', '朝里樹', null, 'occult')),
+                    bk(rk('book', '17922542', '21313936', 'book/cabinet/2388/9784537222388_1_6.jpg', 'www14',
+                            'プロの小説家が教える クリエイターのための怪異図鑑', '秀島迅・朝里樹', null, 'occult'),
+                       rk('kobo', 'de3f205e892834f1b96bc471a2ecf262', '23807219', 'rakutenkobo-ebooks/cabinet/3650/2000015783650.jpg', 'www19',
+                            'プロの小説家が教える クリエイターのための怪異図鑑', '秀島迅・朝里樹', null, 'occult')),
+                    bk(rk('book', '17865095', '21259640', 'book/cabinet/9192/9784768319192_1_5.jpg', 'www19',
+                            '創作のための魔術＆錬金術用語辞典', '朝里樹', null, 'magic'),
+                       rk('kobo', '242033ac6ac73a79a882f23196298048', '23632658', 'rakutenkobo-ebooks/cabinet/3767/2000015413767.jpg', 'www19',
+                            '創作のための魔術＆錬金術用語辞典', '朝里樹', null, 'magic')),
+                    rk('book', '12255776', '16371316', 'book/cabinet/1764/9784862551764.jpg', 'www14',
+                        '中二病超図鑑', 'レッカ社', 'intro', 'psychic')
+                ]
             },
             sf: {
                 label: 'SF',
@@ -658,6 +722,14 @@
                             'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編', 'advanced'))
                 ]
             },
+            romance: {
+                label: '恋愛',
+                items: []
+            },
+            love_comedy: {
+                label: 'ラブコメ',
+                items: []
+            },
             historical: {
                 label: '歴史',
                 items: [
@@ -667,7 +739,15 @@
                     bk(rk('book', '17098235', '20626201', 'book/cabinet/3571/9784166613571_1_6.jpg', 'www14',
                             '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro'),
                        rk('kobo', 'a719bb5a9ea834fcbd0ccded34df2480', '21081153', 'rakutenkobo-ebooks/cabinet/0113/2000011050113.jpg', 'www19',
-                            '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro'))
+                            '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro')),
+                    bk(rk('book', '12546432', '16696061', 'book/cabinet/8942/9784167838942_1_3.jpg', 'www14',
+                            '考証要集', '大森洋平'),
+                       rk('kobo', '457fd80467653d28b3d16c2c0d88742c', '17171837', 'rakutenkobo-ebooks/cabinet/9586/2000006049586.jpg', 'www19',
+                            '考証要集', '大森洋平')),
+                    bk(rk('book', '18394822', '21759059', 'book/cabinet/7157/9784122077157_1_3.jpg', 'www19',
+                            '文章作法 小説の書き方', '伊藤桂一'),
+                       rk('kobo', 'c02b3f9a74f1318b9fb9690c66058d34', '25647215', 'rakutenkobo-ebooks/cabinet/6721/2000019216721.jpg', 'www19',
+                            '文章作法 小説の書き方', '伊藤桂一'))
                 ]
             },
             horror: {
@@ -676,20 +756,62 @@
                     bk(rk('book', '12704254', '16865466', 'book/cabinet/4898/9784309274898.jpg', 'www14',
                             '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced'),
                        rk('kobo', 'db1913186a4c34abb167ed981251c3a0', '16383252', 'rakutenkobo-ebooks/cabinet/2776/2000005102776.jpg', 'www14',
-                            '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced'))
+                            '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced')),
+                    bk(rk('book', '16634681', '20277951', 'book/cabinet/9120/9784041109120_1_3.jpg', 'www14',
+                            '一生忘れない怖い話の語り方', '吉田悠軌', 'intro'),
+                       rk('kobo', 'cee4ab163bc73dcd86963c2f828ac09b', '19921710', 'rakutenkobo-ebooks/cabinet/8486/2000009478486.jpg', 'www14',
+                            '一生忘れない怖い話の語り方', '吉田悠軌', 'intro')),
+                    bk(rk('book', '17946726', '21334707', 'book/cabinet/3190/9784327453190_1_5.jpg', 'www19',
+                            '英日バイリンガル現代ゴシック小説の書き方', 'ブライアン・エヴンソン'),
+                       rk('kobo', '36499d3f3ac23506a61e0437d8d91139', '24048755', 'rakutenkobo-ebooks/cabinet/0927/2000016250927.jpg', 'www14',
+                            '英日バイリンガル現代ゴシック小説の書き方', 'ブライアン・エヴンソン'))
+                ]
+            },
+            youth: {
+                label: '青春・学園',
+                items: []
+            },
+            comedy: {
+                label: 'コメディ',
+                items: [
+                    rk('book', '11432523', '15634511', 'book/cabinet/2970/9784875862970.jpg', 'www14',
+                        'だれでも書けるコメディシナリオ教室', '丸山智子', 'intro'),
+                    bk(rk('book', '3705202', '11559356', 'book/cabinet/3233/9784087203233_1_2.jpg', 'www19',
+                            '必笑小咄のテクニック', '米原万里', 'intro'),
+                       rk('kobo', '0b63510215243e67825322e4366f45a0', '16765542', 'rakutenkobo-ebooks/cabinet/9846/2000002699846.jpg', 'www14',
+                            '必笑小咄のテクニック', '米原万里', 'intro'))
                 ]
             },
             contemporary: {
-                label: '現代',
-                items: []
+                label: '現代もの',
+                items: [
+                    bk(rk('book', '18314434', '21680300', 'book/cabinet/5439/9784101255439_1_10.jpg', 'www14',
+                            '小説作法の奥義', '阿刀田高'),
+                       rk('kobo', 'd8c838669a45373aa2c49cdc036e65c5', '25217603', 'rakutenkobo-ebooks/cabinet/7816/2000018257816.jpg', 'www14',
+                            '小説作法の奥義', '阿刀田高')),
+                    bk(rk('book', '6016708', '13159517', 'book/cabinet/6316/9784106036316.jpg', 'www19',
+                            '小説作法ABC', '島田雅彦'),
+                       rk('kobo', 'ca8ab191d323357e913c5c65404b4eb7', '21180438', 'rakutenkobo-ebooks/cabinet/7528/2000011177528.jpg', 'www19',
+                            '小説作法ABC', '島田雅彦')),
+                    rk('book', '12877459', '17054051', 'book/cabinet/6357/9784480096357.jpg', 'www19',
+                        '現代小説作法', '大岡昇平')
+                ]
             },
             other: {
                 label: 'その他',
-                items: []
+                items: [
+                    bk(rk('book', '15111945', '18757837', 'book/cabinet/1818/9784040821818_1_14.jpg', 'www14',
+                            'エンタテインメントの作り方', '貴志祐介', 'intro'),
+                       rk('kobo', 'b0de3ceaf71131b8b6836bb226e78cd0', '16808197', 'rakutenkobo-ebooks/cabinet/5772/2000005575772.jpg', 'www19',
+                            'エンタテインメントの作り方', '貴志祐介', 'intro')),
+                    bk(rk('book', '18779292', '22075686', 'book/cabinet/5209/9784845925209_1_55.jpg', 'www19',
+                            '小説家のための編集教室', 'レニ・ブラウン、デイヴ・キング', 'advanced'),
+                       rk('kobo', '9e173fffd5323a0faeb58a10b4b9a762', '26923890', 'rakutenkobo-ebooks/cabinet/5102/2000021815102.jpg', 'www19',
+                            '小説家のための編集教室', 'レニ・ブラウン、デイヴ・キング', 'advanced'))
+                ]
             }
         }
     };
-
     // 本を登録した項目だけを対象にする（本が空の項目が混ざっても、エラーにしない）
     function hasBooks(group) {
         return !!(group && group.items && group.items.length);
@@ -764,6 +886,44 @@
         return pick.level || null;
     }
 
+    // 候補1件（単体の本・bkペア・セット配列）の flavor を返す。付けていない本は null
+    function pickFlavor(pick) {
+        if (!pick) { return null; }
+        if (Array.isArray(pick)) {
+            // セットは、構成する本の flavor が揃っている時だけ、その flavor とみなす
+            var fv = null;
+            for (var i = 0; i < pick.length; i++) {
+                var f = pickFlavor(pick[i]);
+                if (f) {
+                    if (fv && fv !== f) { return null; }
+                    fv = f;
+                }
+            }
+            return fv;
+        }
+        if (isPair(pick)) {
+            return (pick.paper && pick.paper.flavor) || (pick.ebook && pick.ebook.flavor) || null;
+        }
+        return pick.flavor || null;
+    }
+
+    // ジャンル本の候補を、作品の flavors（味付け）で段組みして最も上の段を返す。
+    // 第1段=flavor が作品の flavors のいずれかと一致する本、第2段=flavor なしの本（総合本）、
+    // 第3段=その他の本。flavors が無い・空の場合は全体をそのまま返す
+    function flavorTierPool(items, flavors) {
+        var pool = (items || []).slice();
+        if (!flavors || !flavors.length) { return pool; }
+        var tiers = [
+            pool.filter(function (p) { var f = pickFlavor(p); return !!f && flavors.indexOf(f) >= 0; }),
+            pool.filter(function (p) { return !pickFlavor(p); }),
+            pool.filter(function (p) { var f = pickFlavor(p); return !!f && flavors.indexOf(f) < 0; })
+        ];
+        for (var t = 0; t < tiers.length; t++) {
+            if (tiers[t].length) { return tiers[t]; }
+        }
+        return [];
+    }
+
     // 項目スコア（10点満点）から希望レベルを決める。3以下→入門、4〜6→応用、
     // 7以上とスコア不明の時は希望なし（null）
     function desiredLevel(score) {
@@ -833,12 +993,18 @@
     }
 
     // ジャンル本の追加分 { label, caption, books } を返す（小説のみ）。
-    // ジャンルに対応する本が無い場合と、選ばれた本が既に表示中（タイトル一致）の場合は null
+    // ジャンルに対応する本が無い場合と、選ばれた本が既に表示中（タイトル一致）の場合は null。
+    // extra.flavors がある場合は、味付けの段組み（一致→総合本→その他）で候補を絞る
     function genrePick(extra, picks) {
         var group = (GENRE_BOOKS.novel || {})[extra && extra.genre];
         if (!hasBooks(group)) { return null; }
-        var books = pickFromItems(group.items, extra, []);
-        if (!books) { return null; }
+        var pool = group.items.filter(function (pick) {
+            return !isMysteryPick(pick) || mysteryAllowed(extra, []);
+        });
+        pool = flavorTierPool(pool, extra && extra.flavors);
+        if (!pool.length) { return null; }
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        var books = Array.isArray(pick) ? pick : [pick];
         var shownTitles = [];
         (picks || []).forEach(function (p) {
             p.books.forEach(function (b) {
@@ -850,6 +1016,43 @@
         });
         if (alreadyShown) { return null; }
         return { label: group.label, caption: '『' + group.label + '』を書くなら', books: books };
+    }
+
+    // 弱点タグが無い作品向けのジャンル本 { label, caption, books } を返す（小説のみ）。
+    // ジャンル本のプールから、上級（advanced）の本だけを候補にして1冊出す。
+    // flavor の段組みが使える場合は、flavor 一致→総合本→その他の順（外側）に、
+    // その内側で advanced→中間→intro の順に絞る。ジャンルに本が無い場合は null
+    function genreAdvancedPick(extra) {
+        var group = (GENRE_BOOKS.novel || {})[extra && extra.genre];
+        if (!hasBooks(group)) { return null; }
+        var pool = group.items.filter(function (pick) {
+            return !isMysteryPick(pick) || mysteryAllowed(extra, []);
+        });
+        if (!pool.length) { return null; }
+        var flavors = (extra && extra.flavors) || [];
+        var flavorPools;
+        if (flavors.length) {
+            flavorPools = [
+                pool.filter(function (p) { var f = pickFlavor(p); return !!f && flavors.indexOf(f) >= 0; }),
+                pool.filter(function (p) { return !pickFlavor(p); }),
+                pool.filter(function (p) { var f = pickFlavor(p); return !!f && flavors.indexOf(f) < 0; })
+            ];
+        } else {
+            flavorPools = [pool];
+        }
+        var levels = ['advanced', null, 'intro'];
+        for (var fp = 0; fp < flavorPools.length; fp++) {
+            if (!flavorPools[fp].length) { continue; }
+            for (var li = 0; li < levels.length; li++) {
+                var cand = flavorPools[fp].filter(function (p) { return pickLevel(p) === levels[li]; });
+                if (cand.length) {
+                    var pick = cand[Math.floor(Math.random() * cand.length)];
+                    var books = Array.isArray(pick) ? pick : [pick];
+                    return { label: group.label, caption: '『' + group.label + '』を書くなら', books: books };
+                }
+            }
+        }
+        return null;
     }
 
     function el(tag, css, text) {
@@ -894,13 +1097,17 @@
     }
 
     // container に、おすすめの本を描く。scores は analysis_scores
-    // extra = { weaknessTags, genre } は任意（genre は小説のみ）。
-    // 有効な weaknessTags があれば先頭2タグから1冊ずつ選ぶ。無ければ従来方式
+    // extra = { weaknessTags, genre, flavors } は任意（genre / flavors は小説のみ）。
+    // 有効な weaknessTags があればタグから1冊ずつ選ぶ。小説はマッチしたタグすべて
+    // （冊数の上限なし）、短詩形は従来通り先頭2タグまで。
+    // 小説で weaknessTags が空（有効なタグが無い）場合は「弱点なし」として、タグ方式・
+    // スコア方式のどちらにも行かず、そのジャンルの上級本だけを1冊出す。
+    // weaknessTags 自体が渡されていない場合は従来方式
     // （点数の低い2項目・同点は全部から1冊ずつランダム）。
     // どちらの方式でも「ミステリーの書き方」は genre が mystery の時か
     // logic_mystery タグがある時だけ候補に入れる。
-    // 小説では、genre に対応するジャンル本（GENRE_BOOKS）があれば、通常の表示
-    // （最大2つ）に1冊追加する。既に表示中の本は追加しない。
+    // 小説では、genre に対応するジャンル本（GENRE_BOOKS）があれば、通常の表示に
+    // 1冊追加する。既に表示中の本は追加しない。
     // bk() のペアが表示対象に含まれる場合だけ、紙書籍／電子書籍の切り替えボタンを出す。
     // 切り替えでは、表示中の本はそのままに、リンク・画像・ピクセルだけを形式に合わせて
     // 差し替える（選び直しは、新しい解析結果を表示する通常の render の時だけ行う）。
@@ -939,33 +1146,45 @@
         var picks = [];
         var byTags = false;
 
+        var noWeakness = false;
         if (reuse) {
             // 本の選択・ジャンル本の追加・重複回避などの判定結果は前回と同一になる
             picks = lastRender.picks;
             byTags = lastRender.byTags;
+            noWeakness = !!lastRender.noWeakness;
         } else {
             var tags = validTags(extra, kind);
-            if (tags.length) {
-                byTags = true;
-                tags.slice(0, 2).forEach(function (tag) {
-                    var p = tagPick(tag, extra, tags, kind, scores);
-                    if (p) { picks.push(p); }
-                });
-            }
-            if (!picks.length) {
-                byTags = false;
-                weakest(kind, scores, 2).forEach(function (key) {
-                    var group = BOOKS[kind][key];
-                    var books = pickFromItems(group.items, extra, tags, scores ? scores[key] : undefined);
-                    if (books) { picks.push({ label: group.label, books: books }); }
-                });
-            }
-            if (kind === 'novel') {
-                var g = genrePick(extra, picks);
-                if (g) { picks.push(g); }
+            // 小説で、weaknessTags が渡されたのに有効なタグが1つも無い場合は「弱点なし」として、
+            // タグ方式・スコア方式のどちらにも行かず、そのジャンルの上級本だけを出す
+            noWeakness = kind === 'novel' && Array.isArray(extra.weaknessTags) && !tags.length;
+            if (noWeakness) {
+                var adv = genreAdvancedPick(extra);
+                if (adv) { picks.push(adv); }
+            } else {
+                if (tags.length) {
+                    byTags = true;
+                    // 冊数上限の撤廃は小説のみ（短詩形は次工程の担当のため従来通り先頭2タグまで）
+                    var useTags = kind === 'novel' ? tags : tags.slice(0, 2);
+                    useTags.forEach(function (tag) {
+                        var p = tagPick(tag, extra, tags, kind, scores);
+                        if (p) { picks.push(p); }
+                    });
+                }
+                if (!picks.length) {
+                    byTags = false;
+                    weakest(kind, scores, 2).forEach(function (key) {
+                        var group = BOOKS[kind][key];
+                        var books = pickFromItems(group.items, extra, tags, scores ? scores[key] : undefined);
+                        if (books) { picks.push({ label: group.label, books: books }); }
+                    });
+                }
+                if (kind === 'novel') {
+                    var g = genrePick(extra, picks);
+                    if (g) { picks.push(g); }
+                }
             }
         }
-        lastRender = { container: container, kind: kind, scores: scores, extra: extra, picks: picks, byTags: byTags };
+        lastRender = { container: container, kind: kind, scores: scores, extra: extra, picks: picks, byTags: byTags, noWeakness: noWeakness };
         if (!picks.length) { container.style.display = 'none'; return; }   // 本がなければ、枠ごと出さない
 
         // 結果と区別できるよう、枠で囲む
@@ -976,7 +1195,9 @@
         wrap.appendChild(el('p', 'margin:0 0 10px;font-size:12px;color:#777;',
             byTags
                 ? '今回の分析で見えた弱点に合わせた、おすすめの本です。'
-                : '今回、点数が低かった項目に合わせた、おすすめの本です。'));
+                : (noWeakness
+                    ? 'この作品のジャンルに合わせた、おすすめの本です。'
+                    : '今回、点数が低かった項目に合わせた、おすすめの本です。')));
 
         // ペアで登録された本が1つでもあれば、紙／電子の切り替えを出す（無ければ従来通り）
         var hasPair = picks.some(function (p) {
@@ -1012,5 +1233,5 @@
         if (lastRender && lastRender.container === container) { lastRender = null; }
     }
 
-    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, genrePick: genrePick, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, setFormat: setFormat, getFormat: function () { return currentFormat; } };
+    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, genrePick: genrePick, genreAdvancedPick: genreAdvancedPick, pickFlavor: pickFlavor, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, setFormat: setFormat, getFormat: function () { return currentFormat; } };
 })();
