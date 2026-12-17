@@ -3,7 +3,9 @@ import json
 import re
 # 💡 FastAPIからのインポートに「Request」を追加します
 from fastapi import FastAPI, UploadFile, File, Form, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+import voices_store
 from dotenv import load_dotenv
 from google import genai 
 from google.genai import types
@@ -1248,6 +1250,200 @@ async def analyze_idea(request: Request = None, text: str = Form(None), file: Up
         return data
     except Exception as e:
         return {"error": f"解析に失敗しました: {str(e)}"}
+
+
+# ==========================================
+# 💬 使った人の声（感想欄）エンドポイント
+# 設計: DESIGN_voices.md。保存層は voices_store.py（Supabase / JSON / インメモリ）。
+# 公開は二重関門: 投稿者が visibility='public' を選び、運営が承認（status='approved'）
+# したものだけが GET /api/voices に出る。
+# ==========================================
+
+# 投稿で選べるツールの許可リスト（フロントの表示名は voices.js の TOOL_LABELS と対応）
+VOICES_TOOLS = (
+    "novel", "poetry", "tanka", "haiku", "senryu",
+    "comments", "consult", "other",
+)
+
+# NGワードの初期リスト（小さく始める。実際の荒らしを見て足していく想定。
+# 悪口・差別・性的表現・広告勧誘の代表例のみ）
+VOICES_NG_WORDS = (
+    "死ね", "氏ね", "殺すぞ", "バカヤロ", "クソ野郎", "アホンダラ",
+    "ガイジ", "キチガイ",
+    "セックスしよ", "アダルトサイト",
+    "絶対儲かる", "副業で月収", "LINE追加して",
+)
+
+# 自動仕分け（held=保留）用のパターン: URL・メール・電話番号・文字の連打
+_VOICES_URL_RE = re.compile(r"(https?://|www\.)", re.IGNORECASE)
+_VOICES_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_VOICES_PHONE_RE = re.compile(r"(\d{2,4}[-(\s]\d{2,4}[-)\s]\d{3,4}|\d{10,11})")
+_VOICES_REPEAT_RE = re.compile(r"(.)\1{9,}", re.DOTALL)
+_VOICES_TAG_RE = re.compile(r"<[^>]*>")
+_VOICES_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+VOICES_NAME_MAX = 50
+VOICES_COMMENT_MAX = 1000
+
+# 簡易レート制限（同一IPから10分に5件まで。インメモリでよい）
+_VOICES_RATE_WINDOW = 600
+_VOICES_RATE_LIMIT = 5
+_voices_rate_log = {}
+
+
+def _voices_sanitize(value, max_len):
+    """HTMLタグと制御文字を取り除き、前後空白を整理して最大長で切る。"""
+    if value is None:
+        return ""
+    text = _VOICES_TAG_RE.sub("", str(value))
+    text = _VOICES_CTRL_RE.sub("", text)
+    return text.strip()[:max_len]
+
+
+def _voices_auto_status(comment):
+    """怪しい投稿は 'held'（保留）、それ以外は 'pending'（承認待ち）に仕分ける。"""
+    if (_VOICES_URL_RE.search(comment) or _VOICES_EMAIL_RE.search(comment)
+            or _VOICES_PHONE_RE.search(comment) or _VOICES_REPEAT_RE.search(comment)):
+        return "held"
+    lowered = comment.lower()
+    if any(word.lower() in lowered for word in VOICES_NG_WORDS):
+        return "held"
+    return "pending"
+
+
+def _voices_rate_limited(ip):
+    import time
+    now = time.time()
+    log = [t for t in _voices_rate_log.get(ip, []) if now - t < _VOICES_RATE_WINDOW]
+    if len(log) >= _VOICES_RATE_LIMIT:
+        _voices_rate_log[ip] = log
+        return True
+    log.append(now)
+    _voices_rate_log[ip] = log
+    return False
+
+
+def _voices_parse_rating(rating):
+    """1〜5の整数だけを受け付け、それ以外は None（未評価）にする。"""
+    if rating is None:
+        return None
+    try:
+        value = int(str(rating).strip())
+    except (TypeError, ValueError):
+        return None
+    return value if 1 <= value <= 5 else None
+
+
+@app.post("/api/voices")
+async def create_voice(request: Request,
+                       tool: str = Form(...),
+                       rating: str = Form(None),
+                       name: str = Form(None),
+                       comment: str = Form(...),
+                       visibility: str = Form(...)):
+    # フォーム停止スイッチ（環境変数 VOICES_ENABLED=0 で投稿を止める）
+    if os.environ.get("VOICES_ENABLED", "1") == "0":
+        return JSONResponse({"error": "現在、感想の受付を停止しています。"}, status_code=403)
+
+    client_ip = request.client.host if request.client else "unknown"
+    if _voices_rate_limited(client_ip):
+        return JSONResponse({"error": "投稿が続いています。しばらく時間をおいてからお試しください。"},
+                            status_code=429)
+
+    tool = _voices_sanitize(tool, 20)
+    if tool not in VOICES_TOOLS:
+        return JSONResponse({"error": "使ったツールの選択が正しくありません。"}, status_code=400)
+
+    visibility = _voices_sanitize(visibility, 10)
+    if visibility not in ("public", "private"):
+        return JSONResponse({"error": "公開設定の選択が正しくありません。"}, status_code=400)
+
+    comment_text = _voices_sanitize(comment, VOICES_COMMENT_MAX)
+    if not comment_text:
+        return JSONResponse({"error": "感想が空です。"}, status_code=400)
+
+    name_text = _voices_sanitize(name, VOICES_NAME_MAX) or "匿名のユーザー"
+
+    record = {
+        "tool": tool,
+        "rating": _voices_parse_rating(rating),
+        "name": name_text,
+        "comment": comment_text,
+        "visibility": visibility,
+        "status": _voices_auto_status(comment_text),
+    }
+    try:
+        saved = voices_store.get_store().add(record)
+    except Exception as e:
+        return JSONResponse({"error": f"保存に失敗しました: {str(e)}"}, status_code=500)
+    return {"ok": True, "status": saved.get("status", record["status"])}
+
+
+@app.get("/api/voices")
+async def list_voices(tool: str = None, limit: int = 20):
+    if tool not in VOICES_TOOLS:
+        tool = None
+    limit = max(1, min(50, limit))
+    try:
+        items = voices_store.get_store().list_public(tool=tool, limit=limit)
+    except Exception as e:
+        return JSONResponse({"error": f"取得に失敗しました: {str(e)}"}, status_code=500)
+    return {"voices": items}
+
+
+def _voices_admin_error(request):
+    """管理APIの認証チェック。問題なければ None、あればエラーレスポンスを返す。"""
+    admin_password = os.environ.get("VOICES_ADMIN_PASSWORD")
+    if not admin_password:
+        return JSONResponse({"error": "管理機能は無効です（VOICES_ADMIN_PASSWORD 未設定）。"},
+                            status_code=403)
+    if request.headers.get("x-admin-password") != admin_password:
+        return JSONResponse({"error": "パスワードが正しくありません。"}, status_code=403)
+    return None
+
+
+@app.get("/api/admin/voices")
+async def admin_list_voices(request: Request):
+    error = _voices_admin_error(request)
+    if error:
+        return error
+    try:
+        items = voices_store.get_store().list_all()
+    except Exception as e:
+        return JSONResponse({"error": f"取得に失敗しました: {str(e)}"}, status_code=500)
+    return {"voices": items}
+
+
+@app.post("/api/admin/voices/{voice_id}/approve")
+async def admin_approve_voice(voice_id: str, request: Request):
+    error = _voices_admin_error(request)
+    if error:
+        return error
+    updated = voices_store.get_store().update_status(voice_id, "approved")
+    if updated is None:
+        return JSONResponse({"error": "対象の感想が見つかりません。"}, status_code=404)
+    return {"ok": True, "voice": updated}
+
+
+@app.post("/api/admin/voices/{voice_id}/hide")
+async def admin_hide_voice(voice_id: str, request: Request):
+    error = _voices_admin_error(request)
+    if error:
+        return error
+    updated = voices_store.get_store().update_status(voice_id, "hidden")
+    if updated is None:
+        return JSONResponse({"error": "対象の感想が見つかりません。"}, status_code=404)
+    return {"ok": True, "voice": updated}
+
+
+@app.post("/api/admin/voices/{voice_id}/delete")
+async def admin_delete_voice(voice_id: str, request: Request):
+    error = _voices_admin_error(request)
+    if error:
+        return error
+    if not voices_store.get_store().delete(voice_id):
+        return JSONResponse({"error": "対象の感想が見つかりません。"}, status_code=404)
+    return {"ok": True}
 
 
 if __name__ == "__main__":

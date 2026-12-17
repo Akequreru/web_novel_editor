@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>感想の管理 | AI文芸チェッカーズ</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./design.css?v=1">
+    <style>
+        .admin-wrap { max-width: 960px; margin: 0 auto; padding: 20px; }
+        .admin-row { border: 1px solid #ddd6c9; border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fffdf8; }
+        .admin-row.held { border-color: #e0a458; background: #fff8ec; }
+        .admin-row.approved { border-color: #9dbf9d; }
+        .admin-row.hidden-row { opacity: .55; }
+        .admin-meta { font-size: .85em; color: #666; display: flex; flex-wrap: wrap; gap: 10px; }
+        .admin-comment { white-space: pre-wrap; word-break: break-word; margin: 8px 0; }
+        .admin-actions button { margin-right: 8px; padding: 6px 14px; border-radius: 6px; border: 1px solid #bbb; cursor: pointer; background: #fff; }
+        .admin-actions button.danger { border-color: #b03a2e; color: #b03a2e; }
+        .admin-badge { border-radius: 999px; padding: 1px 8px; background: #eee; }
+        #admin-error { color: #b03a2e; }
+    </style>
+</head>
+
+<body>
+    <div class="admin-wrap">
+        <h1>感想の管理</h1>
+
+        <div id="admin-login">
+            <p>管理パスワードを入力してください。</p>
+            <input type="password" id="admin-password" autocomplete="current-password">
+            <button id="admin-login-btn">ログイン</button>
+            <p id="admin-error"></p>
+        </div>
+
+        <div id="admin-main" style="display:none">
+            <p>
+                <button id="admin-reload">再読み込み</button>
+                <button id="admin-logout">ログアウト</button>
+                <span id="admin-count"></span>
+            </p>
+            <div id="admin-list"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+            var API = '/api/admin/voices';
+            var TOOL_LABELS = {
+                novel: '小説下読みくん', poetry: '詩下読みくん', tanka: '短歌下読みくん',
+                haiku: '俳句下読みくん', senryu: '川柳下読みくん',
+                comments: 'コメント欄シミュレーション', consult: '構想相談くん', other: 'その他'
+            };
+            var STATUS_LABELS = {
+                pending: '承認待ち', held: '保留（自動仕分け）',
+                approved: '公開中', hidden: '非表示'
+            };
+
+            var loginBox = document.getElementById('admin-login');
+            var mainBox = document.getElementById('admin-main');
+            var listBox = document.getElementById('admin-list');
+            var errorBox = document.getElementById('admin-error');
+            var countBox = document.getElementById('admin-count');
+
+            function password() {
+                return sessionStorage.getItem('voicesAdminPw') || '';
+            }
+
+            function api(path, method) {
+                return fetch(path, {
+                    method: method || 'GET',
+                    headers: { 'X-Admin-Password': password() }
+                }).then(function (res) {
+                    return res.json().then(function (data) {
+                        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+                        return data;
+                    });
+                });
+            }
+
+            function el(tag, className, text) {
+                var node = document.createElement(tag);
+                if (className) node.className = className;
+                if (text != null) node.textContent = text;
+                return node;
+            }
+
+            function renderList(voices) {
+                listBox.innerHTML = '';
+                countBox.textContent = '全' + voices.length + '件';
+                if (!voices.length) {
+                    listBox.appendChild(el('p', null, '感想はまだありません。'));
+                    return;
+                }
+                voices.forEach(function (v) {
+                    var row = el('div', 'admin-row ' + (v.status === 'hidden' ? 'hidden-row' : v.status));
+                    var meta = el('div', 'admin-meta');
+                    meta.appendChild(el('span', 'admin-badge', STATUS_LABELS[v.status] || v.status));
+                    meta.appendChild(el('span', 'admin-badge', v.visibility === 'private' ? '運営だけに送る' : '公開OK'));
+                    meta.appendChild(el('span', null, TOOL_LABELS[v.tool] || v.tool));
+                    meta.appendChild(el('span', null, v.name || '匿名のユーザー'));
+                    if (v.rating) meta.appendChild(el('span', null, '★' + v.rating));
+                    meta.appendChild(el('span', null, String(v.created_at || '').replace('T', ' ').slice(0, 16)));
+                    row.appendChild(meta);
+                    row.appendChild(el('p', 'admin-comment', v.comment || ''));
+
+                    var actions = el('div', 'admin-actions');
+                    function addButton(label, action, danger) {
+                        var btn = el('button', danger ? 'danger' : null, label);
+                        btn.addEventListener('click', function () {
+                            if (action === 'delete' && !window.confirm('この感想を削除しますか？元に戻せません。')) return;
+                            btn.disabled = true;
+                            api(API + '/' + encodeURIComponent(v.id) + '/' + action, 'POST')
+                                .then(load)
+                                .catch(function (err) { window.alert(err.message); btn.disabled = false; });
+                        });
+                        actions.appendChild(btn);
+                    }
+                    if (v.status !== 'approved') addButton('承認する', 'approve', false);
+                    if (v.status !== 'hidden') addButton('非表示にする', 'hide', false);
+                    addButton('削除する', 'delete', true);
+                    row.appendChild(actions);
+                    listBox.appendChild(row);
+                });
+            }
+
+            function load() {
+                return api(API).then(function (data) {
+                    loginBox.style.display = 'none';
+                    mainBox.style.display = 'block';
+                    errorBox.textContent = '';
+                    renderList(data.voices || []);
+                });
+            }
+
+            document.getElementById('admin-login-btn').addEventListener('click', function () {
+                var pw = document.getElementById('admin-password').value;
+                sessionStorage.setItem('voicesAdminPw', pw);
+                load().catch(function (err) {
+                    errorBox.textContent = err.message;
+                    sessionStorage.removeItem('voicesAdminPw');
+                });
+            });
+            document.getElementById('admin-reload').addEventListener('click', function () {
+                load().catch(function (err) { window.alert(err.message); });
+            });
+            document.getElementById('admin-logout').addEventListener('click', function () {
+                sessionStorage.removeItem('voicesAdminPw');
+                mainBox.style.display = 'none';
+                loginBox.style.display = 'block';
+            });
+
+            // 保存済みパスワードがあれば、そのまま一覧を出す
+            if (password()) {
+                load().catch(function () {
+                    sessionStorage.removeItem('voicesAdminPw');
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>
