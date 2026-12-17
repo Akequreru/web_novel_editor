@@ -54,49 +54,11 @@
         <section class="service-description">
             <p class="lead-text">
                 編集者と4人の読者、それぞれの目線から、あなたの小説を評価するAI（Gemini）ツールです。
-                投稿前の見直しや、客観的な意見がほしいときにご利用ください。
                 <br>※入力した文章は分析のためだけに使われ、サーバーには保存されません。
             </p>
 
-            <!-- 広告（PCのみ）：リード文の下、「プロの編集者視点による厳格な分析」の上 -->
+            <!-- 広告（PCのみ）：リード文の下 -->
             <div id="ad-slot-4" class="ad-slot"></div>
-
-            <div class="role-section editor-role">
-                <h3>プロの編集者視点による厳格な分析</h3>
-                <p>作品を「そのまま世に出せる水準か」という編集者の視点で評価します。物語の骨組みから細部の表現まで、次の5項目を10点満点で、厳しめに採点します。</p>
-                <ul class="analysis-points">
-                    <li><strong>構成・テンポ</strong>：物語の起承転結と、読者を飽きさせない展開の速さ</li>
-                    <li><strong>キャラクター</strong>：人物の魅力、行動の動機、口調の一貫性</li>
-                    <li><strong>文章・表現</strong>：語彙の豊かさ、情景描写の具体性</li>
-                    <li><strong>設定・独創性</strong>：アイデアの斬新さ、独自の世界観</li>
-                    <li><strong>ロジック</strong>：設定や展開に矛盾がないか、リアリティ、納得感</li>
-                </ul>
-            </div>
-
-            <hr class="section-divider">
-
-            <div class="role-section reader-role">
-                <h3>4人の読者による本音のレビュー</h3>
-                <p>一人の読者として楽しめるか、という目線で読みます。好みがはっきり違う4人に読んでもらい、どんな人に刺さる作品なのかを探ります。</p>
-                <div class="reader-intro-grid">
-                    <div class="intro-card">
-                        <h4>カイト（学生男性）</h4>
-                        <p>テンポ重視の読者。スカッとする展開や勢いのある話が好きで、だらだら続く描写はちょっと苦手です。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ミユ（学生女性）</h4>
-                        <p>気持ちの揺れや雰囲気を大事にする読者。繊細な感情表現や、人と人との距離感の描き方に注目します。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>サトウ（社会人男性）</h4>
-                        <p>理屈派の読者。設定のつじつまや、SF・ミステリーの仕掛けに納得できるかを、しっかり見ます。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ハルカ（社会人女性）</h4>
-                        <p>じっくり読む派の読者。テーマの深さや、きれいな文章、読み終えたあとに残る余韻を大切にします。</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
 
@@ -109,6 +71,10 @@
             <input type="file" id="novel-file" accept=".txt">
             <button id="analyze-btn">読んでもらう</button>
         </div>
+
+        <p class="guide-text">
+            結果の形式は、この下の<a href="#example-use-text-section">解析サンプル</a>で確認できます。
+        </p>
 
         <!-- 広告①（PCのみ）：サンプルの上。投稿ボタンから離して配置 -->
         <div id="ad-slot-1" class="ad-slot"></div>
@@ -254,6 +220,9 @@
                 </div>
             </div>
 
+            <!-- おすすめの本（楽天・A8）：保存ボタンの上に表示し、画像保存にもテキスト情報は写す（表紙画像と紙／電子切り替えボタンは books.js 側で data-html2canvas-ignore を付けて除外する）。解析後に script.js が描く -->
+            <div id="book-recs" class="ad-slot"></div>
+
             <div class="save-area">
                 <button id="save-image-btn">画像(JPG)をダウンロード</button>
                 <button id="share-btn" data-share-target="result" data-share-score-id="avg-score" data-share-file="AI小説下読みくん" data-share-parts='[{"selector":".score-overview","name":"グラフと総合"},{"selector":"#reader-cards","name":"コメント"},{"selector":".editor-feedback-area","name":"総評"}]' data-share-text="AI小説下読みくんに、作品を読んでもらいました。\n総合 {score} / 5.0">Xで共有</button>
@@ -262,6 +231,45 @@
 
         <!-- 広告②（PCのみ）：サンプルの下（解析後は結果の下）。画像保存に写らないよう、結果の外に配置 -->
         <div id="ad-slot-2" class="ad-slot"></div>
+
+        <section class="service-description">
+            <div class="role-section editor-role">
+                <h3>プロの編集者視点による厳格な分析</h3>
+                <p>作品を「そのまま世に出せる水準か」という編集者の視点で評価します。物語の骨組みから細部の表現まで、次の5項目を10点満点で、厳しめに採点します。</p>
+                <ul class="analysis-points">
+                    <li><strong>構成・テンポ</strong>：物語の起承転結と、読者を飽きさせない展開の速さ</li>
+                    <li><strong>キャラクター</strong>：人物の魅力、行動の動機、口調の一貫性</li>
+                    <li><strong>文章・表現</strong>：語彙の豊かさ、情景描写の具体性</li>
+                    <li><strong>設定・独創性</strong>：アイデアの斬新さ、独自の世界観</li>
+                    <li><strong>ロジック</strong>：設定や展開に矛盾がないか、リアリティ、納得感</li>
+                </ul>
+            </div>
+
+            <hr class="section-divider">
+
+            <div class="role-section reader-role">
+                <h3>4人の読者による本音のレビュー</h3>
+                <p>一人の読者として楽しめるか、という目線で読みます。好みがはっきり違う4人に読んでもらい、どんな人に刺さる作品なのかを探ります。</p>
+                <div class="reader-intro-grid">
+                    <div class="intro-card">
+                        <h4>カイト（学生男性）</h4>
+                        <p>テンポ重視の読者。スカッとする展開や勢いのある話が好きで、だらだら続く描写はちょっと苦手です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ミユ（学生女性）</h4>
+                        <p>気持ちの揺れや雰囲気を大事にする読者。繊細な感情表現や、人と人との距離感の描き方に注目します。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>サトウ（社会人男性）</h4>
+                        <p>理屈派の読者。設定のつじつまや、SF・ミステリーの仕掛けに納得できるかを、しっかり見ます。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ハルカ（社会人女性）</h4>
+                        <p>じっくり読む派の読者。テーマの深さや、きれいな文章、読み終えたあとに残る余韻を大切にします。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section class="editor-section">
             <h3>こんな時に使ってみてください</h3>
@@ -312,6 +320,7 @@
     <div id="ad-slot-sp" class="ad-sp"></div>
 
     <script src="../affiliate.js?v=1"></script>
+    <script src="../books.js?v=3"></script>
     <script>
     // i-mobile 広告：端末の種類（スマホ・タブレット／パソコン）で出し分ける。
     // パソコンでは、横幅が足りないときだけ728pxのバナーを読み込まない（CSSでも隠す）。

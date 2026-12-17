@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <!-- ブラウザのタブにロゴを表示する魔法の1行 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='18' fill='%232c3e50'/><path d='M50,25 L72,55 L62,55 L62,75 L38,75 L38,55 L28,55 Z' fill='%23ffffff'/><line x1='50' y1='32' x2='50' y2='52' stroke='%232c3e50' stroke-width='3' stroke-linecap='round'/><circle cx='50' cy='55' r='3.5' fill='%232c3e50'/><circle cx='50' cy='22' r='5' fill='%233498db'/><circle cx='75' cy='45' r='4' fill='%233498db'/><circle cx='25' cy='45' r='4' fill='%233498db'/><line x1='50' y1='22' x2='50' y2='25' stroke='%233498db' stroke-width='2'/><line x1='72' y1='48' x2='75' y2='45' stroke='%233498db' stroke-width='2'/><line x1='28' y1='48' x2='25' y2='45' stroke='%233498db' stroke-width='2'/></svg>">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI川柳下読みくん | AI文芸チェッカー</title>
+    <meta name="description" content="独自のAI川柳選者と編集者があなたの川柳を評価。穿ち・おかしみ・軽みの三要素や、言葉選びと定型を数秒で分析し、結果を画像保存できます。">
+    <meta property="og:title" content="AI川柳下読みくん">
+    <meta property="og:description" content="AIによる川柳の推敲支援ツール。">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .ad-slot { text-align: center; margin: 20px auto; }
+        #ad-slot-1 { min-height: 250px; margin-top: 40px; }
+        #ad-slot-3 { min-height: 90px; }
+        #ad-slot-4 { min-height: 250px; }
+        #ad-slot-2 { min-height: 250px; }
+        .ad-sp { display: none; }
+        .is-mobile .ad-pc { display: none !important; }
+        .is-mobile .ad-sp {
+            display: block;
+            position: fixed; bottom: 0; left: 0; right: 0; width: 100%;
+            background: rgba(0, 0, 0, 0.7); z-index: 99998; text-align: center;
+            transform: translate3d(0, 0, 0);
+        }
+        .is-mobile body { padding-bottom: 70px; } /* 画面下固定の広告に隠れないための余白 */
+        @media (max-width: 768px) {
+            .ad-wide { display: none !important; } /* 728px幅のバナーは狭い画面では隠す */
+        }
+    </style>
+    <link rel="stylesheet" href="../design.css?v=1">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+     <script async src="https://www.googletagmanager.com/gtag/js?id=G-DGFSC9SSPG"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-DGFSC9SSPG');
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <p class="nav-back"><a href="../index.html">← 総合トップへ戻る</a></p>
+        
+        <h1>AI川柳下読みくん</h1>
+        <section class="service-description">
+            <p class="lead-text">
+                最新のAIを活用し、プロの文芸編集者と4人の個性豊かな川柳ファンによる多角的な講評フィードバックを提供する川柳支援ツールです。季語があってもなくても、川柳として読みます。
+                <br>※入力されたテキストは解析の瞬間のみ使用され、サーバーに保存されることはありません。
+            </p>
+
+            <!-- 広告（PCのみ）：リード文の下 -->
+            <div id="ad-slot-4" class="ad-slot"></div>
+        </section>
+
+
+        <p class="guide-text">
+            川柳を貼り付けて、「詠んでもらう」を押してください。
+        </p>
+
+        <div class="mode-select-container">
+            <label>
+                <input type="radio" name="analyze-mode" value="single" checked> 
+                一句評モード
+            </label>
+            <label>
+                <input type="radio" name="analyze-mode" value="collection"> 
+                連作モード（複数一括）
+            </label>
+        </div>
+        <textarea id="novel-text" maxlength="50000" style="height: 120px;" placeholder="例：妻の留守 スマホ片手に カップ麺"></textarea>
+
+        <div class="actions">
+            <input type="file" id="novel-file" accept=".txt">
+            <button id="analyze-btn">詠んでもらう</button>
+        </div>
+
+        <p class="guide-text">
+            結果の形式は、この下の<a href="#example-use-text-section">解析サンプル</a>で確認できます。
+        </p>
+
+        <!-- 広告①（PCのみ）：サンプルの上。投稿ボタンから離して配置 -->
+        <div id="ad-slot-1" class="ad-slot"></div>
+
+        <div class="role-section example-use" id="example-use-text-section">
+            <h3>解析サンプル</h3>
+            <p style="margin-bottom: 15px; color: #666; font-size: 0.9rem;">
+                「妻の留守 スマホ片手に カップ麺」という一句を「一句評」モードで分析した結果の例です。
+            </p>
+
+            <div class="chart-container">
+                <canvas id="sample-chart"></canvas>
+            </div>
+
+            <div class="result-header">
+                <h2>総合：3.5 / 5.0</h2>
+                <div class="main-star-container">
+                    <div class="star-rating" style="--rating-width: 70%">☆☆☆☆☆</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div class="reader-icon">🎧</div>
+                    <div class="reader-content">
+                        <div class="reader-header">
+                            <span class="reader-name">カイト</span>
+                            <span class="reader-meta">男 / 学生</span>
+                        </div>
+                        <div class="reader-rating-row">
+                            <div class="star-rating" style="--rating-width: 70%">☆☆☆☆☆</div>
+                            <span class="reader-score">4.0</span>
+                        </div>
+                        <p class="reader-comment">妻の留守を満喫してる感じ、あるあるすぎて笑っちゃう。カップ麺のチョイスが最高。</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="reader-icon">✨</div>
+                    <div class="reader-content">
+                        <div class="reader-header">
+                            <span class="reader-name">ミユ</span>
+                            <span class="reader-meta">女 / 学生</span>
+                        </div>
+                        <div class="reader-rating-row">
+                            <div class="star-rating" style="--rating-width: 40%">☆☆☆☆☆</div>
+                            <span class="reader-score">3.0</span>
+                        </div>
+                        <p class="reader-comment">一人でカップ麺をすする姿に、自由と寂しさが同居していて、ちょっと切ない共感がありました。</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="reader-icon">👤</div>
+                    <div class="reader-content">
+                        <div class="reader-header">
+                            <span class="reader-name">サトウ</span>
+                            <span class="reader-meta">男 / 社会人</span>
+                        </div>
+                        <div class="reader-rating-row">
+                            <div class="star-rating" style="--rating-width: 70%">☆☆☆☆☆</div>
+                            <span class="reader-score">3.5</span>
+                        </div>
+                        <p class="reader-comment">「妻の留守」という設定で家庭内権力の構図を穿ち、「スマホ片手に」で現代性も押さえた構成が巧み。</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="reader-icon">📚</div>
+                    <div class="reader-content">
+                        <div class="reader-header">
+                            <span class="reader-name">ハルカ</span>
+                            <span class="reader-meta">女 / 社会人</span>
+                        </div>
+                        <div class="reader-rating-row">
+                            <div class="star-rating" style="--rating-width: 50%">☆☆☆☆☆</div>
+                            <span class="reader-score">3.5</span>
+                        </div>
+                        <p class="reader-comment">口語の言い切りが軽妙で、品のある笑いにまとまっている。下五の着地もきれい。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-feedback-area">
+                <div class="editor-points">
+                    <div class="point-box good">
+                        <h3>良い点</h3>
+                        <ul>
+                            <li>「妻の留守」という誰もが頷く設定で、家庭のあるあるを的確に穿っている。</li>
+                            <li>「スマホ片手に」という現代的な小物が、句に今の生活感を与えている。</li>
+                            <li>下五「カップ麺」の具体物で着地し、映像と笑いが同時に残る。</li>
+                        </ul>
+                    </div>
+                    <div class="point-box bad">
+                        <h3>悪い点</h3>
+                        <ul>
+                            <li>設定自体は共感度が高い一方、似た発想の句も多く、もう一押しの意外性が欲しい。</li>
+                            <li>中七「スマホ片手に」がやや説明的で、リズムに少しもたつきがある。</li>
+                            <li>「妻の留守」の含む哀愁まで踏み込めると、笑いに深みが増す。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="editor-section">
+                    <h3>今後のヒント</h3>
+                    <p>本作は、妻の留守という日常の一場面から、ささやかな解放感と哀愁を切り取った一句です。意識すべきターゲット層は、家庭のあるあるに共感する層と、軽妙な言い切りを好む層の両方です。今すぐ取り組むべきは、発想の意外性です。似た設定の句が多い題材だからこそ、中七に一つ具体的な小物や動作を足すことで、穿ちの鋭さと印象の強さが一段上がる可能性があります。</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden">
+            <div class="loading-spinner"></div>
+            <p>精読しています。しばらくお待ちください…</p>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <div id="result" class="hidden">
+            <div class="score-overview">
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+                <div class="result-header">
+                    <h2>総合：<span id="avg-score"></span> / 5.0</h2>
+                    <div class="main-star-container">
+                        <div id="main-star-rating" class="star-rating" style="--rating-width: 0%">☆☆☆☆☆</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reader-cards"></div>
+
+            <div class="editor-feedback-area">
+                <div class="editor-points">
+                    <div class="point-box good">
+                        <h3>良い点</h3>
+                        <ul id="good-list"></ul>
+                    </div>
+                    <div class="point-box bad">
+                        <h3>悪い点</h3>
+                        <ul id="bad-list"></ul>
+                    </div>
+                </div>
+                <div class="editor-section">
+                    <h3>今後のヒント</h3>
+                    <p id="overall-summary"></p>
+                </div>
+            </div>
+
+            <!-- おすすめの本（楽天・A8）：保存ボタンの上に表示し、画像保存にもテキスト情報は写す（表紙画像と紙／電子切り替えボタンは books.js 側で data-html2canvas-ignore を付けて除外する）。本が未登録の間は、何も出ない -->
+            <div id="book-recs" class="ad-slot"></div>
+
+            <div class="save-area">
+                <button id="save-image-btn">画像(JPG)をダウンロード</button>
+                <button id="share-btn" data-share-target="result" data-share-score-id="avg-score" data-share-file="AI川柳下読みくん" data-share-parts='[{"selector":".score-overview","name":"グラフと総合"},{"selector":"#reader-cards","name":"コメント"},{"selector":".editor-feedback-area","name":"総評"}]' data-share-text="AI川柳下読みくんに、作品を読んでもらいました。\n総合 {score} / 5.0">Xで共有</button>
+            </div>
+        </div>
+
+        <!-- 広告②（PCのみ）：サンプルの下（解析後は結果の下）。画像保存に写らないよう、結果の外に配置 -->
+        <div id="ad-slot-2" class="ad-slot"></div>
+
+        <section class="service-description">
+            <div class="role-section editor-role">
+                <h3>編集者視点による精密な川柳分析</h3>
+                <p>一句（または連作）を川柳の視点から厳格に評価します。川柳の三要素「穿ち・おかしみ・軽み」を軸に、以下の5項目を10点満点で採点します。</p>
+                <ul class="analysis-points">
+                    <li><strong>穿ち</strong>：物事の裏面・本質を突き、読者をハッとさせる視点があるか</li>
+                    <li><strong>おかしみ</strong>：ユーモア・滑稽味の仕掛け（ずらし・誇張・自虐など）が働いているか</li>
+                    <li><strong>軽み</strong>：口語の言い切りが軽妙でキレがあるか。下五で止め切れているか</li>
+                    <li><strong>観察</strong>：人事・世相・日常のあるあるを、共感を呼ぶ具体性と発見を持って切り取れているか</li>
+                    <li><strong>言葉と定型</strong>：言葉選びの感度、音数とリズム、上五・中七・下五の構成とオチの技術</li>
+                </ul>
+            </div>
+
+            <hr class="section-divider">
+
+            <div class="role-section reader-role">
+                <h3>4人の川柳読者による本音レビュー</h3>
+                <p>あえて異なる好みを持つ4人のファンをシミュレート。あなたの川柳がどのような層に刺さるのか、ターゲット層の反応を予測できます。</p>
+                <div class="reader-intro-grid">
+                    <div class="intro-card">
+                        <h4>カイト（学生・ライト層）</h4>
+                        <p>日常のあるあるや、SNSでバズるような共感とユーモア、親しみやすい現代語の軽快さを好む読者です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ミユ（学生・情緒派）</h4>
+                        <p>共感できる人事の機微や、切なさ・哀愁のある抒情的な川柳、言葉のきらめきを評価します。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>サトウ（社会人・技巧派）</h4>
+                        <p>時事・世相への穿ちの鋭さや、仕掛けられたダブルミーニングなど、知的な構成力を求めます。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ハルカ（社会人・伝統派）</h4>
+                        <p>言葉の品格と軽み、言い切りの美しさ、品のある笑いを重視するベテラン読者です。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="editor-section">
+            <h3>こんなときに使えます</h3>
+            <ul class="analysis-points">
+                <li>一句詠んだあと、穿ちや笑いの効き具合を確認したいとき</li>
+                <li>連作として、題材の広がりや笑いのバリエーションを見直したいとき</li>
+                <li>サラリーマン川柳などのコンテストに出す前に、推敲のポイントを整理したいとき</li>
+                <li>川柳会やSNSに出す前に、読者の反応を予測しておきたいとき</li>
+            </ul>
+        </section>
+
+        <section class="editor-section">
+            <h3>よくある質問</h3>
+            <div class="faq-item">
+                <p class="faq-q">Q. このツールは川柳専用ですか？俳句とは何が違うのですか？</p>
+                <p class="faq-a">A. はい、川柳専用です。俳句が季語や切れ字、余白の美を重んじるのに対し、川柳は季語なしでも成立し、人事・世相への穿ち、おかしみ、口語の言い切りの軽みが眼目です。このツールでは川柳の作法に沿って評価します。俳句の評価には「AI俳句・川柳下読みくん」をご利用ください。</p>
+            </div>
+            <div class="faq-item">
+                <p class="faq-q">Q. 季語が入った句でも川柳として評価できますか？</p>
+                <p class="faq-a">A. はい。季語の有無は入口条件にしていません。季語のある句も、川柳として読んで評価します。</p>
+            </div>
+            <div class="faq-item">
+                <p class="faq-q">Q. 字余り・字足らずがある句でも評価できますか？</p>
+                <p class="faq-a">A. はい。五七五の規律だけでなく、音数の乱れが効果になっているかどうかも評価項目に含まれています。</p>
+            </div>
+            <div class="faq-item">
+                <p class="faq-q">Q. 結果はどう活用すればいいですか？</p>
+                <p class="faq-a">A. 4人の読者の反応を参考に、穿ちの視点や下五の止め方、笑いの仕掛けを見直す材料として使うとよいでしょう。</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- 広告③（PCのみ） -->
+    <div id="ad-slot-3" class="ad-slot ad-pc ad-wide"></div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>© 2026 AI川柳下読みくん</p>
+            <div class="footer-links">
+                <a href="https://forms.gle/KT9CneuF4Z4AGE18A" target="_blank">お問い合わせ</a>
+                <a href="../privacy.html">プライバシーポリシー</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 広告④のスマホ用（画面下固定）。スマホの端末のときだけ読み込む -->
+    <div id="ad-slot-sp" class="ad-sp"></div>
+
+    <script src="../affiliate.js?v=1"></script>
+    <script>
+    // i-mobile 広告：端末の種類（スマホ・タブレット／パソコン）で出し分ける。
+    // パソコンでは、横幅が足りないときだけ728pxのバナーを読み込まない（CSSでも隠す）。
+    (function () {
+        var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+            !!(navigator.userAgentData && navigator.userAgentData.mobile);
+        if (isMobile) { document.documentElement.classList.add('is-mobile'); }
+        var wideMq = window.matchMedia('(min-width: 769px)');
+
+        function showAd(slotId, mid, asid, elementId) {
+            var slot = document.getElementById(slotId);
+            if (!slot || slot.getAttribute('data-loaded')) return;
+            slot.setAttribute('data-loaded', '1');
+            var box = document.createElement('div');
+            box.id = elementId;
+            slot.appendChild(box);
+            (window.adsbyimobile = window.adsbyimobile || []).push({
+                pid: 85497, mid: mid, asid: asid, type: 'banner', display: 'inline', elementid: elementId
+            });
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://imp-adedge.i-mobile.co.jp/script/v1/spot.js?20220104';
+            box.appendChild(s);
+        }
+
+        // 概要の下の枠：ページを開くたびに、アフィリエイトとi-mobileを、割合で選んで表示する（選び方は affiliate.js）
+        var slot4Choice = window.Slot4Affiliate ? window.Slot4Affiliate.pick() : null;
+        function showSlot4(showImobile) {
+            var slot = document.getElementById('ad-slot-4');
+            if (!slot || slot.getAttribute('data-loaded')) return;
+            if (slot4Choice) {
+                slot.setAttribute('data-loaded', '1');
+                window.Slot4Affiliate.render(slot, slot4Choice);
+            } else {
+                showImobile();
+            }
+        }
+
+        function apply() {
+            if (!isMobile) {
+                showAd('ad-slot-1', 596678, 1946945, 'im-b2260c11c0a64bb6824eff2d14a788ff');
+                showSlot4(function () { showAd('ad-slot-4', 596678, 1947156, 'im-c2046639608d4e2c8a5b980896b42b2d'); });
+                if (wideMq.matches) {
+                    showAd('ad-slot-3', 596678, 1946947, 'im-4520db1a39104bf7ae3987b9e8e27773');
+                }
+                // ② サンプルの下（解析後は結果の下）
+                showAd('ad-slot-2', 596678, 1946946, 'im-568aa2d3916a4c9389fe8bbf9e6403bd');
+            } else {
+                showAd('ad-slot-sp', 596679, 1946948, 'im-1831796497c841aa9801c931f218a2f4');
+                // スマホ用の本文中の広告
+                showSlot4(function () { showAd('ad-slot-4', 596679, 1947456, 'im-e9d35e480d664efa857d464c1d3a30ab'); });
+                showAd('ad-slot-1', 596679, 1947455, 'im-9425152230d8434c8de8a5e8f9728af2');
+                showAd('ad-slot-2', 596679, 1947454, 'im-dfb46e3d11e04168ae4307903fc81217');
+            }
+        }
+
+        apply();
+        if (wideMq.addEventListener) { wideMq.addEventListener('change', apply); } else { wideMq.addListener(apply); }
+        window.addEventListener('resize', apply);
+    })();
+    </script>
+
+    <script>
+    // 解析サンプルのレーダーチャート（結果画面と同じ見た目）
+    (function () {
+        function draw() {
+            var el = document.getElementById('sample-chart');
+            if (!el || typeof Chart === 'undefined') return;
+            new Chart(el.getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: ['穿ち', 'おかしみ', '軽み', '観察', '言葉と定型'],
+                    datasets: [{
+                        data: [7, 8, 9, 7, 8],
+                        fill: true,
+                        backgroundColor: 'rgba(232, 100, 60, 0.2)',
+                        borderColor: 'rgb(232, 100, 60)',
+                        pointBackgroundColor: 'rgb(232, 100, 60)',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    animation: false,
+                    scales: {
+                        r: {
+                            ticks: { display: false, stepSize: 1 },
+                            pointLabels: { font: { family: "'Shippori Mincho', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif", size: 16, weight: '600' }, color: '#26231f' },
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+        var start = function () { if (document.fonts && document.fonts.load) { document.fonts.load("600 16px 'Shippori Mincho'").then(draw, draw); } else { draw(); } };
+        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
+    })();
+    </script>
+    <script src="../books.js?v=3"></script>
+    <script src="./script.js?v=3" defer></script>
+    <script src="../share.js?v=3" defer></script>
+
+    <div id="image-modal" class="hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content-wrapper">
+            <span class="close-modal">&times;</span>
+            <img id="full-img" src="" alt="拡大画像">
+        </div>
+    </div>
+</body>
+
+</html>

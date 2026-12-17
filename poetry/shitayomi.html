@@ -54,49 +54,11 @@
         <section class="service-description">
             <p class="lead-text">
                 最新のAIを活用し、プロの文芸編集者と4人の個性豊かな詩の愛好家による多角的なフィードバックを提供する詩作支援ツールです。
-                言葉の響き、抽象的なイメージ、作品の奥底に潜む感情のうねりを言語化・推敲する際にご活用ください。
                 <br>※入力されたテキストは解析の瞬間のみ使用され、サーバーに保存されることはありません。
             </p>
 
-            <!-- 広告（PCのみ）：リード文の下、「プロの編集者視点による厳格な分析」の上 -->
+            <!-- 広告（PCのみ）：リード文の下 -->
             <div id="ad-slot-4" class="ad-slot"></div>
-
-            <div class="role-section editor-role">
-                <h3>編集者視点による精密な詩評分析</h3>
-                <p>一篇の詩（または連作詩・詩集）を現代詩・文芸の視点から厳格に評価します。言葉選びのセンスから全体の思想性まで、以下の5項目を10点満点で採点します。</p>
-                <ul class="analysis-points">
-                    <li><strong>比喩</strong>：独自の言葉選びによって、新鮮なイメージや隠喩が喚起されているか</li>
-                    <li><strong>韻律</strong>：心地よいテンポ、言葉のうねり、朗読したくなるような響きがあるか</li>
-                    <li><strong>独創性</strong>：既存のありきたりな表現にとらわれない、唯一無二の視点が描かれているか</li>
-                    <li><strong>感情の深度</strong>：言葉の奥底から湧き上がるような、強い情熱や切なさが伝わるか</li>
-                    <li><strong>文章</strong>：フレーズの美しさ、言葉を置く配置や「余白」の持たせ方が洗練されているか</li>
-                </ul>
-            </div>
-
-            <hr class="section-divider">
-
-            <div class="role-section reader-role">
-                <h3>4人の現代詩読者による本音レビュー</h3>
-                <p>あえて異なる感性を持つ4人の読者をシミュレート。あなたの詩がどのような受け手に深く刺さるのか、本音の感想から予測できます。</p>
-                <div class="reader-intro-grid">
-                    <div class="intro-card">
-                        <h4>カイト（ストリート派）</h4>
-                        <p>難解な言葉を使わず、ダイレクトに心に刺さるポエトリーリーディング（朗読詩）のような熱量やリアルさを好む読者です。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ミユ（叙情派）</h4>
-                        <p>美しい風景や切ない恋愛、言葉そのものが持つ「きらめき」や透明感のある世界観を愛する読者です。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>サトウ（批評・現代詩派）</h4>
-                        <p>現代詩の難解なロジックや、文章の裏に隠された鋭いメタファー（暗号）、文脈の構造美を読み解きたい知性派です。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ハルカ（思想・文学派）</h4>
-                        <p>思想の深さ、歴史や人間社会を鋭く見つめる重厚なテーマ性、文学としての格調の高さを求めるベテラン読者です。</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
 
@@ -120,6 +82,10 @@
             <input type="file" id="novel-file" accept=".txt">
             <button id="analyze-btn">読んでもらう</button>
         </div>
+
+        <p class="guide-text">
+            結果の形式は、この下の<a href="#example-use-text-section">解析サンプル</a>で確認できます。
+        </p>
 
         <!-- 広告①（PCのみ）：サンプルの上。投稿ボタンから離して配置 -->
         <div id="ad-slot-1" class="ad-slot"></div>
@@ -265,6 +231,9 @@
                 </div>
             </div>
 
+            <!-- おすすめの本（楽天・A8）：保存ボタンの上に表示し、画像保存にもテキスト情報は写す（表紙画像と紙／電子切り替えボタンは books.js 側で data-html2canvas-ignore を付けて除外する）。本が未登録の間は、何も出ない -->
+            <div id="book-recs" class="ad-slot"></div>
+
             <div class="save-area">
                 <button id="save-image-btn">画像(JPG)をダウンロード</button>
                 <button id="share-btn" data-share-target="result" data-share-score-id="avg-score" data-share-file="AI詩下読みくん" data-share-parts='[{"selector":".score-overview","name":"グラフと総合"},{"selector":"#reader-cards","name":"コメント"},{"selector":".editor-feedback-area","name":"総評"}]' data-share-text="AI詩下読みくんに、作品を読んでもらいました。\n総合 {score} / 5.0">Xで共有</button>
@@ -273,6 +242,45 @@
 
         <!-- 広告②（PCのみ）：サンプルの下（解析後は結果の下）。画像保存に写らないよう、結果の外に配置 -->
         <div id="ad-slot-2" class="ad-slot"></div>
+
+        <section class="service-description">
+            <div class="role-section editor-role">
+                <h3>編集者視点による精密な詩評分析</h3>
+                <p>一篇の詩（または連作詩・詩集）を現代詩・文芸の視点から厳格に評価します。言葉選びのセンスから全体の思想性まで、以下の5項目を10点満点で採点します。</p>
+                <ul class="analysis-points">
+                    <li><strong>比喩</strong>：独自の言葉選びによって、新鮮なイメージや隠喩が喚起されているか</li>
+                    <li><strong>韻律</strong>：心地よいテンポ、言葉のうねり、朗読したくなるような響きがあるか</li>
+                    <li><strong>独創性</strong>：既存のありきたりな表現にとらわれない、唯一無二の視点が描かれているか</li>
+                    <li><strong>感情の深度</strong>：言葉の奥底から湧き上がるような、強い情熱や切なさが伝わるか</li>
+                    <li><strong>文章</strong>：フレーズの美しさ、言葉を置く配置や「余白」の持たせ方が洗練されているか</li>
+                </ul>
+            </div>
+
+            <hr class="section-divider">
+
+            <div class="role-section reader-role">
+                <h3>4人の現代詩読者による本音レビュー</h3>
+                <p>あえて異なる感性を持つ4人の読者をシミュレート。あなたの詩がどのような受け手に深く刺さるのか、本音の感想から予測できます。</p>
+                <div class="reader-intro-grid">
+                    <div class="intro-card">
+                        <h4>カイト（ストリート派）</h4>
+                        <p>難解な言葉を使わず、ダイレクトに心に刺さるポエトリーリーディング（朗読詩）のような熱量やリアルさを好む読者です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ミユ（叙情派）</h4>
+                        <p>美しい風景や切ない恋愛、言葉そのものが持つ「きらめき」や透明感のある世界観を愛する読者です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>サトウ（批評・現代詩派）</h4>
+                        <p>現代詩の難解なロジックや、文章の裏に隠された鋭いメタファー（暗号）、文脈の構造美を読み解きたい知性派です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ハルカ（思想・文学派）</h4>
+                        <p>思想の深さ、歴史や人間社会を鋭く見つめる重厚なテーマ性、文学としての格調の高さを求めるベテラン読者です。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section class="editor-section">
             <h3>こんなときに使えます</h3>
@@ -422,7 +430,8 @@
         if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
     })();
     </script>
-    <script src="./script.js?v=3" defer></script>
+    <script src="../books.js?v=3"></script>
+    <script src="./script.js?v=4" defer></script>
     <script src="../share.js?v=3" defer></script>
 
     <div id="image-modal" class="hidden">

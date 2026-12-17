@@ -212,6 +212,8 @@ function renderResult(data) {
     });
 
     resultDiv.classList.remove('hidden');
+    // 弱点タグ（あればタグ優先、無ければ点数の低い項目）に合わせた本を、保存ボタンの上に表示（data-html2canvas-ignore で画像には写らない）
+    if (window.BookRecommend) { BookRecommend.render(document.getElementById('book-recs'), 'novel', data.analysis_scores, { weaknessTags: data.weakness_tags, genre: data.genre, flavors: data.flavors }); }
 }
 
 
@@ -244,6 +246,7 @@ document.getElementById('analyze-btn').addEventListener('click', async () => {
     // 画面表示をリセット
     loading.classList.remove('hidden');
     resultDiv.classList.add('hidden');
+    if (window.BookRecommend) { BookRecommend.clear(document.getElementById('book-recs')); }
     if (exampleTextSection) {
         exampleTextSection.classList.add('hidden');
     }
@@ -253,10 +256,13 @@ document.getElementById('analyze-btn').addEventListener('click', async () => {
             "analysis_scores": {
                 "structure": 6,
                 "character": 4,
-                "writing": 5,
+                "writing": 4,
                 "originality": 8,
-                "logic": 2
+                "logic": 4
             },
+            "weakness_tags": ["writing_style", "logic_causality", "character_motivation"],
+            "genre": "sf",
+            "flavors": [],
             "editor": {
                 "good": [
                     "「猫が動くものを叩く」という習性を人類が「オペレーション・ネコダマシ」で逆手に取るアイデアは非常に独創的。",

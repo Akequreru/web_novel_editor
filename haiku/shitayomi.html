@@ -54,49 +54,11 @@
         <section class="service-description">
             <p class="lead-text">
                 最新のAIを活用し、プロの文芸編集者と4人の個性豊かな俳句・川柳ファンによる多角的な講評フィードバックを提供する句集支援ツールです。
-                五七五の限られた音数の中に広がる情景や、日常を鋭く切り取る言葉の推敲にご活用ください。
                 <br>※入力されたテキストは解析の瞬間のみ使用され、サーバーに保存されることはありません。
             </p>
 
-            <!-- 広告（PCのみ）：リード文の下、「プロの編集者視点による厳格な分析」の上 -->
+            <!-- 広告（PCのみ）：リード文の下 -->
             <div id="ad-slot-4" class="ad-slot"></div>
-
-            <div class="role-section editor-role">
-                <h3>編集者視点による精密な句評分析</h3>
-                <p>一句（または連句・句集）を文芸の視点から厳格に評価します。わずか十七音の構造から表現の余白まで、以下の5項目を10点満点で採点します。</p>
-                <ul class="analysis-points">
-                    <li><strong>言葉選び</strong>：独自の視点で物事を捉えているか。心に刺さる言葉や、クスッと笑えるフレーズが選ばれているか</li>
-                    <li><strong>切れ字</strong>：「や」「かな」「けり」等の切れ字による劇的な効果、または川柳における言葉の「間」やテンポが活きているか</li>
-                    <li><strong>リズム</strong>：五七五の規律、心地よさ、またはあえての破調が効果的か</li>
-                    <li><strong>写生</strong>：目の前の光景や感情の一瞬を鮮烈に切り取れているか</li>
-                    <li><strong>余白</strong>：言葉を削ぎ落とした先に、どれほど深い世界観が広がっているか</li>
-                </ul>
-            </div>
-
-            <hr class="section-divider">
-
-            <div class="role-section reader-role">
-                <h3>4人の現代俳句読者による本音レビュー</h3>
-                <p>あえて異なる好みを持つ4人のファンをシミュレート。あなたの句がどのような層に刺さるのか、ターゲット層の反応を予測できます。</p>
-                <div class="reader-intro-grid">
-                    <div class="intro-card">
-                        <h4>カイト（学生・ライト層）</h4>
-                        <p>日常の切り取りや、クスッと笑える川柳的なユーモア、親しみやすい現代語の軽快さを好む読者です。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ミユ（学生・情緒派）</h4>
-                        <p>日常のきらめきや切なさ、瑞々しい感性で詠まれた叙情的な句や恋の句を評価します。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>サトウ（社会人・技巧派）</h4>
-                        <p>仕掛けられたトリックや、高度な比喩・ダブルミーニングなど、知的な構成力を求めます。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ハルカ（社会人・伝統派）</h4>
-                        <p>伝統的な歳時記の重み、厳格な写生、正統派の俳趣味を重視するベテラン読者です。</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
 
@@ -120,6 +82,10 @@
             <input type="file" id="novel-file" accept=".txt">
             <button id="analyze-btn">詠んでもらう</button>
         </div>
+
+        <p class="guide-text">
+            結果の形式は、この下の<a href="#example-use-text-section">解析サンプル</a>で確認できます。
+        </p>
 
         <!-- 広告①（PCのみ）：サンプルの上。投稿ボタンから離して配置 -->
         <div id="ad-slot-1" class="ad-slot"></div>
@@ -265,6 +231,9 @@
                 </div>
             </div>
 
+            <!-- おすすめの本（楽天・A8）：保存ボタンの上に表示し、画像保存にもテキスト情報は写す（表紙画像と紙／電子切り替えボタンは books.js 側で data-html2canvas-ignore を付けて除外する）。本が未登録の間は、何も出ない -->
+            <div id="book-recs" class="ad-slot"></div>
+
             <div class="save-area">
                 <button id="save-image-btn">画像(JPG)をダウンロード</button>
                 <button id="share-btn" data-share-target="result" data-share-score-id="avg-score" data-share-file="AI俳句・川柳下読みくん" data-share-parts='[{"selector":".score-overview","name":"グラフと総合"},{"selector":"#reader-cards","name":"コメント"},{"selector":".editor-feedback-area","name":"総評"}]' data-share-text="AI俳句・川柳下読みくんに、作品を読んでもらいました。\n総合 {score} / 5.0">Xで共有</button>
@@ -273,6 +242,45 @@
 
         <!-- 広告②（PCのみ）：サンプルの下（解析後は結果の下）。画像保存に写らないよう、結果の外に配置 -->
         <div id="ad-slot-2" class="ad-slot"></div>
+
+        <section class="service-description">
+            <div class="role-section editor-role">
+                <h3>編集者視点による精密な句評分析</h3>
+                <p>一句（または連句・句集）を文芸の視点から厳格に評価します。わずか十七音の構造から表現の余白まで、以下の5項目を10点満点で採点します。</p>
+                <ul class="analysis-points">
+                    <li><strong>言葉選び</strong>：独自の視点で物事を捉えているか。心に刺さる言葉や、クスッと笑えるフレーズが選ばれているか</li>
+                    <li><strong>切れ字</strong>：「や」「かな」「けり」等の切れ字による劇的な効果、または川柳における言葉の「間」やテンポが活きているか</li>
+                    <li><strong>リズム</strong>：五七五の規律、心地よさ、またはあえての破調が効果的か</li>
+                    <li><strong>写生</strong>：目の前の光景や感情の一瞬を鮮烈に切り取れているか</li>
+                    <li><strong>余白</strong>：言葉を削ぎ落とした先に、どれほど深い世界観が広がっているか</li>
+                </ul>
+            </div>
+
+            <hr class="section-divider">
+
+            <div class="role-section reader-role">
+                <h3>4人の現代俳句読者による本音レビュー</h3>
+                <p>あえて異なる好みを持つ4人のファンをシミュレート。あなたの句がどのような層に刺さるのか、ターゲット層の反応を予測できます。</p>
+                <div class="reader-intro-grid">
+                    <div class="intro-card">
+                        <h4>カイト（学生・ライト層）</h4>
+                        <p>日常の切り取りや、クスッと笑える川柳的なユーモア、親しみやすい現代語の軽快さを好む読者です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ミユ（学生・情緒派）</h4>
+                        <p>日常のきらめきや切なさ、瑞々しい感性で詠まれた叙情的な句や恋の句を評価します。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>サトウ（社会人・技巧派）</h4>
+                        <p>仕掛けられたトリックや、高度な比喩・ダブルミーニングなど、知的な構成力を求めます。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ハルカ（社会人・伝統派）</h4>
+                        <p>伝統的な歳時記の重み、厳格な写生、正統派の俳趣味を重視するベテラン読者です。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section class="editor-section">
             <h3>こんなときに使えます</h3>
@@ -422,6 +430,7 @@
         if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
     })();
     </script>
+    <script src="../books.js?v=3"></script>
     <script src="./script.js?v=3" defer></script>
     <script src="../share.js?v=3" defer></script>
 
