@@ -54,49 +54,11 @@
         <section class="service-description">
             <p class="lead-text">
                 最新のAIを活用し、プロの文芸編集者と4人の個性豊かな短歌ファンによる多角的な講評フィードバックを提供する短歌・歌集支援ツールです。
-                五七五七七の限られた音数の中に込められた、あなたの言葉の魅力を引き出す推敲にご活用ください。
                 <br>※入力されたテキストは解析の瞬間のみ使用され、サーバーに保存されることはありません。
             </p>
 
-            <!-- 広告（PCのみ）：リード文の下、「プロの編集者視点による厳格な分析」の上 -->
+            <!-- 広告（PCのみ）：リード文の下 -->
             <div id="ad-slot-4" class="ad-slot"></div>
-
-            <div class="role-section editor-role">
-                <h3>編集者視点による精密な歌評分析</h3>
-                <p>一首の短歌（または連歌・歌集）を文芸の視点から厳格に評価します。三十一音の構造から表現の技法まで、以下の5項目を10点満点で採点します。</p>
-                <ul class="analysis-points">
-                    <li><strong>構成</strong>：歌集としての並びの妙、または一首の中の構造美。</li>
-                    <li><strong>情景</strong>：読者の脳裏に鮮明な映像や感情が浮かび上がるか</li>
-                    <li><strong>調べ</strong>：句切れや字余り・字足らずが効果的に機能しているか</li>
-                    <li><strong>表現技法</strong>：比喩、見立て、倒置法などの技法が洗練されているか</li>
-                    <li><strong>余情・余韻</strong>：言葉の裏にあるドラマや深い感情が残るか</li>
-                </ul>
-            </div>
-
-            <hr class="section-divider">
-
-            <div class="role-section reader-role">
-                <h3>4人の現代短歌読者による本音レビュー</h3>
-                <p>あえて異なる好みを持つ4人の短歌ファンをシミュレート。あなたの歌がどのような層に刺さるのか、本音の感想から予測できます。</p>
-                <div class="reader-intro-grid">
-                    <div class="intro-card">
-                        <h4>カイト（ライト層）</h4>
-                        <p>直感的な分かりやすさと口語（現代語）の瑞々しさを重視。日常の切り取りや、エモい共感性を好む読者です。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ミユ（情緒派）</h4>
-                        <p>恋の歌や、切ない心の揺れ動き、美しい言葉選びを重視。詩的なエッセンスと繊細な関係性の描写を評価します。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>サトウ（技巧・知性派）</h4>
-                        <p>古典への本歌取りや、緻密な言葉のハメ技・ロジックを重視。一筋縄ではいかない捻りの利いた構造を求めます。</p>
-                    </div>
-                    <div class="intro-card">
-                        <h4>ハルカ（伝統・品位派）</h4>
-                        <p>言葉の品格、伝統的な和歌の響き、そしてテーマの深掘りを重視。古典的文語の扱いにも厳しいベテラン読者です。</p>
-                    </div>
-                </div>
-            </div>
         </section>
 
 
@@ -120,6 +82,10 @@
             <input type="file" id="novel-file" accept=".txt">
             <button id="analyze-btn">詠んでもらう</button>
         </div>
+
+        <p class="guide-text">
+            結果の形式は、この下の<a href="#example-use-text-section">解析サンプル</a>で確認できます。
+        </p>
 
         <!-- 広告①（PCのみ）：サンプルの上。投稿ボタンから離して配置 -->
         <div id="ad-slot-1" class="ad-slot"></div>
@@ -276,6 +242,45 @@
 
         <!-- 広告②（PCのみ）：サンプルの下（解析後は結果の下）。画像保存に写らないよう、結果の外に配置 -->
         <div id="ad-slot-2" class="ad-slot"></div>
+
+        <section class="service-description">
+            <div class="role-section editor-role">
+                <h3>編集者視点による精密な歌評分析</h3>
+                <p>一首の短歌（または連歌・歌集）を文芸の視点から厳格に評価します。三十一音の構造から表現の技法まで、以下の5項目を10点満点で採点します。</p>
+                <ul class="analysis-points">
+                    <li><strong>構成</strong>：歌集としての並びの妙、または一首の中の構造美。</li>
+                    <li><strong>情景</strong>：読者の脳裏に鮮明な映像や感情が浮かび上がるか</li>
+                    <li><strong>調べ</strong>：句切れや字余り・字足らずが効果的に機能しているか</li>
+                    <li><strong>表現技法</strong>：比喩、見立て、倒置法などの技法が洗練されているか</li>
+                    <li><strong>余情・余韻</strong>：言葉の裏にあるドラマや深い感情が残るか</li>
+                </ul>
+            </div>
+
+            <hr class="section-divider">
+
+            <div class="role-section reader-role">
+                <h3>4人の現代短歌読者による本音レビュー</h3>
+                <p>あえて異なる好みを持つ4人の短歌ファンをシミュレート。あなたの歌がどのような層に刺さるのか、本音の感想から予測できます。</p>
+                <div class="reader-intro-grid">
+                    <div class="intro-card">
+                        <h4>カイト（ライト層）</h4>
+                        <p>直感的な分かりやすさと口語（現代語）の瑞々しさを重視。日常の切り取りや、エモい共感性を好む読者です。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ミユ（情緒派）</h4>
+                        <p>恋の歌や、切ない心の揺れ動き、美しい言葉選びを重視。詩的なエッセンスと繊細な関係性の描写を評価します。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>サトウ（技巧・知性派）</h4>
+                        <p>古典への本歌取りや、緻密な言葉のハメ技・ロジックを重視。一筋縄ではいかない捻りの利いた構造を求めます。</p>
+                    </div>
+                    <div class="intro-card">
+                        <h4>ハルカ（伝統・品位派）</h4>
+                        <p>言葉の品格、伝統的な和歌の響き、そしてテーマの深掘りを重視。古典的文語の扱いにも厳しいベテラン読者です。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section class="editor-section">
             <h3>こんなときに使えます</h3>
