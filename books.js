@@ -12,6 +12,13 @@
 //   短歌・俳句は本が未登録のため、BOOKS / TAGS とも空のグループだけを用意してある。
 //   本を登録すると、そのまま表示されるようになる。
 //
+// 紙書籍と電子書籍の両方がある本は、bk(紙の rk(...), 電子の rk(...)) の形で登録できる。
+//   ペアで登録された本が1つでも表示される時は、おすすめ欄の上に「紙書籍／電子書籍」の
+//   切り替えボタンが出る（選択は localStorage の bookRecsFormat に保存される）。
+//   ペアの片方が無い本は null を渡す（例: bk(rk(...), null) は紙だけ）。選択中の形式が
+//   無い本は、ある方を表示して「（電子版なし）」等の注記を添える。
+//   従来の単体の rk(...) はそのまま使え、切り替えの対象にはならない。
+//
 // 小説については、AIが出力するジャンル（genre）に対応する GENRE_BOOKS.novel も使う。
 //   GENRE_BOOKS の本も BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
 //   本が登録されているジャンルだけ、通常の表示に1冊追加する（重複する本は追加しない）。
@@ -41,8 +48,64 @@
             img: THUMB + thumb + '?_ex=64x64',
             pixel: 'https://' + pixelHost + '.a8.net/0.gif?a8mat=' + A8MAT,
             title: title,
-            author: author
+            author: author,
+            format: kind
         };
+    }
+
+    // 同じ本の紙版（rk('book', ...)）と電子版（rk('kobo', ...)）をペアにする。
+    // 片方しか無い本は、無い方に null を渡す。render 側で、選択中の形式に合わせて表示する
+    function bk(paper, ebook) {
+        return { pair: true, paper: paper || null, ebook: ebook || null };
+    }
+
+    function isPair(pick) {
+        return !!(pick && pick.pair);
+    }
+
+    // 紙／電子の選択状態（'paper' または 'ebook'）。初期値は localStorage、無ければ 'paper'
+    var FORMAT_KEY = 'bookRecsFormat';
+    var currentFormat = loadFormat();
+    var lastRender = null;   // 切り替え時に再描画するための、直近の render の引数と選択結果
+    var reusePicksOnRender = false;   // 次の render が「形式切り替えによる再描画」であることを示す印。
+    // 切り替え時は、前回選んだ本（lastRender.picks）をそのまま使い、リンク・画像・ピクセルだけを
+    // 選択中の形式のものに差し替える（本自体を選び直すと、切り替えただけで別の本に変わってしまう）
+
+    function loadFormat() {
+        try {
+            var store = (typeof localStorage !== 'undefined' && localStorage) || window.localStorage;
+            var v = store && store.getItem(FORMAT_KEY);
+            if (v === 'ebook' || v === 'paper') { return v; }
+        } catch (e) { /* 保存できない環境では紙を既定にする */ }
+        return 'paper';
+    }
+
+    function saveFormat(v) {
+        try {
+            var store = (typeof localStorage !== 'undefined' && localStorage) || window.localStorage;
+            if (store) { store.setItem(FORMAT_KEY, v); }
+        } catch (e) { /* 保存できなくても切り替え自体は効かせる */ }
+    }
+
+    function setFormat(f) {
+        if (f !== 'paper' && f !== 'ebook') { return; }
+        currentFormat = f;
+        saveFormat(f);
+        if (lastRender) {
+            reusePicksOnRender = true;   // 切り替えによる再描画では、前回の選択結果を使い回す
+            render(lastRender.container, lastRender.kind, lastRender.scores, lastRender.extra);
+        }
+    }
+
+    // ペアを、選択中の形式で解決する。選択中の形式が無い場合は、ある方と注記を返す
+    function resolvePair(pair) {
+        var want = currentFormat === 'ebook' ? pair.ebook : pair.paper;
+        if (want) { return { book: want, note: '' }; }
+        var other = currentFormat === 'ebook' ? pair.paper : pair.ebook;
+        if (other) {
+            return { book: other, note: currentFormat === 'ebook' ? '（電子版なし）' : '（紙版なし）' };
+        }
+        return { book: null, note: '' };
     }
 
     var BOOKS = {
@@ -472,7 +535,26 @@
 
     function isMysteryPick(pick) {
         var books = Array.isArray(pick) ? pick : [pick];
-        return books.some(function (b) { return b && b.title === MYSTERY_TITLE; });
+        return books.some(function (b) {
+            if (!b) { return false; }
+            if (b.title === MYSTERY_TITLE) { return true; }
+            if (isPair(b)) {
+                return [b.paper, b.ebook].some(function (x) { return x && x.title === MYSTERY_TITLE; });
+            }
+            return false;
+        });
+    }
+
+    // 1冊分（ペアの場合は紙・電子の両方）のタイトルを返す。重複チェック用
+    function pickTitles(b) {
+        if (!b) { return []; }
+        if (isPair(b)) {
+            var titles = [];
+            if (b.paper) { titles.push(b.paper.title); }
+            if (b.ebook) { titles.push(b.ebook.title); }
+            return titles;
+        }
+        return [b.title];
     }
 
     function mysteryAllowed(extra, tags) {
@@ -532,9 +614,13 @@
         if (!books) { return null; }
         var shownTitles = [];
         (picks || []).forEach(function (p) {
-            p.books.forEach(function (b) { shownTitles.push(b.title); });
+            p.books.forEach(function (b) {
+                pickTitles(b).forEach(function (t) { shownTitles.push(t); });
+            });
         });
-        var alreadyShown = books.some(function (b) { return shownTitles.indexOf(b.title) >= 0; });
+        var alreadyShown = books.some(function (b) {
+            return pickTitles(b).some(function (t) { return shownTitles.indexOf(t) >= 0; });
+        });
         if (alreadyShown) { return null; }
         return { label: group.label, caption: '『' + group.label + '』を書くなら', books: books };
     }
@@ -585,33 +671,69 @@
     // logic_mystery タグがある時だけ候補に入れる。
     // 小説では、genre に対応するジャンル本（GENRE_BOOKS）があれば、通常の表示
     // （最大2つ）に1冊追加する。既に表示中の本は追加しない。
+    // bk() のペアが表示対象に含まれる場合だけ、紙書籍／電子書籍の切り替えボタンを出す。
+    // 切り替えでは、表示中の本はそのままに、リンク・画像・ピクセルだけを形式に合わせて
+    // 差し替える（選び直しは、新しい解析結果を表示する通常の render の時だけ行う）。
     // 短歌・俳句は本が未登録の間、タグ・スコアどちらの方式でも何も表示されない。
+    // 「紙書籍／電子書籍」の切り替えボタンを作る。押すと選択を保存して再描画する
+    function formatToggle() {
+        var box = el('div', 'margin:0 0 10px;');
+        [['paper', '紙書籍'], ['ebook', '電子書籍']].forEach(function (pair) {
+            var active = currentFormat === pair[0];
+            var btn = el('button',
+                'font-size:12px;padding:4px 14px;margin:0 6px 0 0;cursor:pointer;border-radius:999px;' +
+                'border:1px solid rgba(128,128,128,0.55);' +
+                (active
+                    ? 'background:#555;color:#fff;font-weight:600;'
+                    : 'background:transparent;color:inherit;'),
+                pair[1]);
+            btn.type = 'button';
+            var f = pair[0];
+            var handler = function () { setFormat(f); };
+            if (btn.addEventListener) { btn.addEventListener('click', handler); } else { btn.onclick = handler; }
+            box.appendChild(btn);
+        });
+        return box;
+    }
+
     function render(container, kind, scores, extra) {
         container.textContent = '';
         extra = extra || {};
-        var tags = validTags(extra, kind);
+        // 形式切り替えによる再描画（setFormat 経由）の時だけ、前回の選択結果を使い回す。
+        // 新しい解析結果の表示（通常の呼び出し）では、印は立っていないので選び直す
+        var reuse = reusePicksOnRender && lastRender &&
+            lastRender.container === container && lastRender.kind === kind && !!lastRender.picks;
+        reusePicksOnRender = false;
         var picks = [];
         var byTags = false;
 
-        if (tags.length) {
-            byTags = true;
-            tags.slice(0, 2).forEach(function (tag) {
-                var p = tagPick(tag, extra, tags, kind);
-                if (p) { picks.push(p); }
-            });
+        if (reuse) {
+            // 本の選択・ジャンル本の追加・重複回避などの判定結果は前回と同一になる
+            picks = lastRender.picks;
+            byTags = lastRender.byTags;
+        } else {
+            var tags = validTags(extra, kind);
+            if (tags.length) {
+                byTags = true;
+                tags.slice(0, 2).forEach(function (tag) {
+                    var p = tagPick(tag, extra, tags, kind);
+                    if (p) { picks.push(p); }
+                });
+            }
+            if (!picks.length) {
+                byTags = false;
+                weakest(kind, scores, 2).forEach(function (key) {
+                    var group = BOOKS[kind][key];
+                    var books = pickFromItems(group.items, extra, tags);
+                    if (books) { picks.push({ label: group.label, books: books }); }
+                });
+            }
+            if (kind === 'novel') {
+                var g = genrePick(extra, picks);
+                if (g) { picks.push(g); }
+            }
         }
-        if (!picks.length) {
-            byTags = false;
-            weakest(kind, scores, 2).forEach(function (key) {
-                var group = BOOKS[kind][key];
-                var books = pickFromItems(group.items, extra, tags);
-                if (books) { picks.push({ label: group.label, books: books }); }
-            });
-        }
-        if (kind === 'novel') {
-            var g = genrePick(extra, picks);
-            if (g) { picks.push(g); }
-        }
+        lastRender = { container: container, kind: kind, scores: scores, extra: extra, picks: picks, byTags: byTags };
         if (!picks.length) { container.style.display = 'none'; return; }   // 本がなければ、枠ごと出さない
 
         // 結果と区別できるよう、枠で囲む
@@ -624,12 +746,27 @@
                 ? '今回の分析で見えた弱点に合わせた、おすすめの本です。'
                 : '今回、点数が低かった項目に合わせた、おすすめの本です。'));
 
+        // ペアで登録された本が1つでもあれば、紙／電子の切り替えを出す（無ければ従来通り）
+        var hasPair = picks.some(function (p) {
+            return p.books.some(function (b) { return isPair(b); });
+        });
+        if (hasPair) { wrap.appendChild(formatToggle()); }
+
         picks.forEach(function (p) {
             p.books.forEach(function (b, i) {
                 // キャプションは、セットの先頭の本にだけ付ける
                 // （通常は「〜を伸ばすなら」、ジャンル本は p.caption の「『〜』を書くなら」）
                 var caption = p.caption || ('「' + p.label + '」を伸ばすなら');
-                wrap.appendChild(bookRow(b, i === 0 ? caption : ''));
+                var shown = i === 0 ? caption : '';
+                var book = b;
+                if (isPair(b)) {
+                    var resolved = resolvePair(b);
+                    if (!resolved.book) { return; }   // 紙・電子どちらも無いペアは出さない
+                    book = resolved.book;
+                    // 選択中の形式が無い本は、ある方を出し、キャプションに注記を添える
+                    if (resolved.note) { shown = shown ? shown + resolved.note : resolved.note; }
+                }
+                wrap.appendChild(bookRow(book, shown));
             });
         });
         container.appendChild(wrap);
@@ -640,7 +777,8 @@
     function clear(container) {
         container.textContent = '';
         container.style.cssText = '';
+        if (lastRender && lastRender.container === container) { lastRender = null; }
     }
 
-    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, genrePick: genrePick, tagPick: tagPick, validTags: validTags };
+    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, genrePick: genrePick, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, setFormat: setFormat, getFormat: function () { return currentFormat; } };
 })();
