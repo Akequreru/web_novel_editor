@@ -9,7 +9,7 @@
 // 小説・詩・短歌・俳句については、AIが出力する弱点タグ（weakness_tags）に対応する TAGS も使う。
 //   TAGS の本は BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
 //   タグに対応する本が無い場合は、タグの親項目（タグ名の _ より前）の BOOKS から選ぶ。
-//   短歌・俳句は本が未登録のため、BOOKS / TAGS とも空のグループだけを用意してある。
+//   短歌・俳句は一部のグループ・タグにだけ本を登録してあり、残りは空のまま。
 //   本を登録すると、そのまま表示されるようになる。
 //
 // 紙書籍と電子書籍の両方がある本は、bk(紙の rk(...), 電子の rk(...)) の形で登録できる。
@@ -203,18 +203,46 @@
                 ]
             }
         },
-        // 短歌・俳句は本が未登録（候補のリサーチと楽天データの取得が別フェーズ）。
-        // グループだけ用意しておき、本を登録すれば表示される。空の間は枠ごと出ない
+        // 短歌・俳句は、まず一部のグループにだけ本を登録してある。
+        // 本が空のグループは枠ごと出ない
         tanka: {
-            structure: { label: '構成', items: [] },
+            structure: {
+                label: '構成',
+                items: [
+                    bk(rk('book', '1711115', '11298343', 'book/cabinet/1061/10610083.jpg', 'www19',
+                            '考える短歌', '俵万智'),
+                       rk('kobo', '8da495a65605306f9d1f87139415a5ae', '11569825', 'rakutenkobo-ebooks/cabinet/0646/2000000120646.jpg', 'www19',
+                            '考える短歌', '俵万智'))
+                ]
+            },
             imagery: { label: '情景', items: [] },
             rhythm: { label: '調べ', items: [] },
-            technique: { label: '表現技法', items: [] },
+            technique: {
+                label: '表現技法',
+                items: [
+                    bk(rk('book', '12207187', '16306487', 'book/cabinet/5111/9784106105111.jpg', 'www14',
+                            '短歌のレシピ', '俵万智'),
+                       rk('kobo', '409cbed6e5c43a4cbf09261690982735', '11578155', 'rakutenkobo-ebooks/cabinet/8910/2000000138910.jpg', 'www14',
+                            '短歌のレシピ', '俵万智'))
+                ]
+            },
             resonance: { label: '余情・余韻', items: [] }
         },
         haiku: {
             vocabulary: { label: '言葉選び', items: [] },
-            kireji: { label: '切れ字', items: [] },
+            kireji: {
+                label: '切れ字',
+                items: [
+                    bk(rk('book', '17337036', '20814270', 'book/cabinet/7409/9784044007409_1_22.jpg', 'www19',
+                            '実作俳句入門', '藤田湘子'),
+                       rk('kobo', '8fc8589234d431e68f48a37aea291186', '21802888', 'rakutenkobo-ebooks/cabinet/3136/2000012223136.jpg', 'www14',
+                            '実作俳句入門', '藤田湘子')),
+                    bk(rk('book', '11579837', '15776035', 'book/cabinet/6014/9784046526014.jpg', 'www19',
+                            '一億人の「切れ」入門', '長谷川櫂'),
+                       rk('kobo', '41bd3a4f00aa34b99b356e71034cda08', '11617449', 'rakutenkobo-ebooks/cabinet/3755/2000000183755.jpg', 'www19',
+                            '一億人の「切れ」入門', '長谷川櫂'))
+                ]
+            },
             rhythm: { label: 'リズム', items: [] },
             shasei: { label: '写生・風刺', items: [] },
             yohaku: { label: '余白の美', items: [] }
@@ -230,7 +258,11 @@
                     rk('book', '6810294', '14007088', 'book/cabinet/0564/9784845910564_1_8.jpg', 'www17',
                         'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー'),
                     rk('kobo', 'de0ec4e365db319db777d4e64ee36057', '17630053', 'rakutenkobo-ebooks/cabinet/6960/2000006656960.jpg', 'www17',
-                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド')
+                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド'),
+                    bk(rk('book', '15728150', '19422308', 'book/cabinet/7204/9784845917204_1_3.jpg', 'www19',
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'),
+                       rk('kobo', 'edc0fe3ffa993fd4aec0eb12332697e5', '18286369', 'rakutenkobo-ebooks/cabinet/1508/2000007381508.jpg', 'www19',
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'))
                 ]
             },
             structure_pacing: {
@@ -282,7 +314,11 @@
                             '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
                         rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
                             '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
-                    ]
+                    ],
+                    bk(rk('book', '15179848', '18826790', 'book/cabinet/6290/9784845916290_1_6.jpg', 'www19',
+                            'ダイアローグ 小説・演劇・映画・テレビドラマで効果的な会話を生みだす方法', 'ロバート・マッキー（越前敏弥訳）'),
+                       rk('kobo', '018462bd681e3fed951f758c31090db9', '18567287', 'rakutenkobo-ebooks/cabinet/0809/2000007740809.jpg', 'www14',
+                            'ダイアローグ 小説・演劇・映画・テレビドラマで効果的な会話を生みだす方法', 'ロバート・マッキー（越前敏弥訳）'))
                 ]
             },
             character_relationship: {
@@ -304,7 +340,15 @@
                     rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www13',
                         '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン'),
                     rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
-                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン'),
+                    bk(rk('book', '14905498', '18574627', 'book/cabinet/6238/9784845916238_1_13.jpg', 'www19',
+                            '場面設定類語辞典', 'アンジェラ・アッカーマン、ベッカ・パグリッシ'),
+                       rk('kobo', '9260816c00fc30a1971fe966cfc83333', '17629938', 'rakutenkobo-ebooks/cabinet/6745/2000006656745.jpg', 'www14',
+                            '場面設定類語辞典', 'アンジェラ・アッカーマン、ベッカ・パグリッシ')),
+                    bk(rk('book', '17469618', '20927804', 'book/cabinet/1169/9784537221169_1_9.jpg', 'www14',
+                            'プロの小説家が教える クリエイターのための語彙力図鑑', '秀島迅'),
+                       rk('kobo', '2ea2675d536e3bdeaad5d773684a1b07', '22197261', 'rakutenkobo-ebooks/cabinet/3757/2000012753757.jpg', 'www19',
+                            'プロの小説家が教える クリエイターのための語彙力図鑑', '秀島迅'))
                 ]
             },
             writing_style: {
@@ -348,7 +392,11 @@
                 label: '因果関係',
                 items: [
                     rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
-                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー')
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー'),
+                    bk(rk('book', '15728150', '19422308', 'book/cabinet/7204/9784845917204_1_3.jpg', 'www19',
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'),
+                       rk('kobo', 'edc0fe3ffa993fd4aec0eb12332697e5', '18286369', 'rakutenkobo-ebooks/cabinet/1508/2000007381508.jpg', 'www19',
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'))
                 ]
             },
             logic_mystery: {
@@ -435,15 +483,31 @@
                 ]
             }
         },
-        // 短歌・俳句は本が未登録のため、タグのグループだけ用意してある（本を登録すれば表示される）
+        // 短歌・俳句は、一部のタグにだけ本を登録してある（残りは本を登録すれば表示される）
         tanka: {
-            structure_form: { label: '一首の構造', items: [] },
+            structure_form: {
+                label: '一首の構造',
+                items: [
+                    bk(rk('book', '1711115', '11298343', 'book/cabinet/1061/10610083.jpg', 'www19',
+                            '考える短歌', '俵万智'),
+                       rk('kobo', '8da495a65605306f9d1f87139415a5ae', '11569825', 'rakutenkobo-ebooks/cabinet/0646/2000000120646.jpg', 'www19',
+                            '考える短歌', '俵万智'))
+                ]
+            },
             structure_flow: { label: '連作の流れ', items: [] },
             imagery_scene: { label: '情景描写', items: [] },
             imagery_emotion: { label: '感情の映像化', items: [] },
             rhythm_kugire: { label: '句切れ', items: [] },
             rhythm_onji: { label: '音数・リズム', items: [] },
-            technique_hyogen: { label: '比喩・見立て', items: [] },
+            technique_hyogen: {
+                label: '比喩・見立て',
+                items: [
+                    bk(rk('book', '12207187', '16306487', 'book/cabinet/5111/9784106105111.jpg', 'www14',
+                            '短歌のレシピ', '俵万智'),
+                       rk('kobo', '409cbed6e5c43a4cbf09261690982735', '11578155', 'rakutenkobo-ebooks/cabinet/8910/2000000138910.jpg', 'www14',
+                            '短歌のレシピ', '俵万智'))
+                ]
+            },
             technique_kotoba: { label: '口語と文語', items: [] },
             resonance_yojo: { label: '余情', items: [] },
             resonance_hibiki: { label: '言葉の響き', items: [] }
@@ -451,7 +515,15 @@
         haiku: {
             vocabulary_kigo: { label: '季語の活かし方', items: [] },
             vocabulary_word: { label: '言葉選び', items: [] },
-            kireji_effect: { label: '切れ字の効果', items: [] },
+            kireji_effect: {
+                label: '切れ字の効果',
+                items: [
+                    bk(rk('book', '17337036', '20814270', 'book/cabinet/7409/9784044007409_1_22.jpg', 'www19',
+                            '実作俳句入門', '藤田湘子'),
+                       rk('kobo', '8fc8589234d431e68f48a37aea291186', '21802888', 'rakutenkobo-ebooks/cabinet/3136/2000012223136.jpg', 'www14',
+                            '実作俳句入門', '藤田湘子'))
+                ]
+            },
             kireji_ma: { label: '間・テンポ', items: [] },
             rhythm_goshichi: { label: '五七五のリズム', items: [] },
             rhythm_hacho: { label: '破調', items: [] },
@@ -470,31 +542,56 @@
                 label: 'ミステリー',
                 items: [
                     rk('book', '13396967', '17613460', 'book/cabinet/4012/9784344424012_1_3.jpg', 'www13',
-                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
+                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会'),
+                    bk(rk('book', '16527473', '20188545', 'book/cabinet/8891/9784106108891.jpg', 'www14',
+                            '書きたい人のためのミステリ入門', '新井久幸'),
+                       rk('kobo', '6e3e82d59d803aa4af1382a84a52299e', '19700650', 'rakutenkobo-ebooks/cabinet/2753/2000009202753.jpg', 'www19',
+                            '書きたい人のためのミステリ入門', '新井久幸'))
                 ]
             },
             fantasy: {
                 label: 'ファンタジー',
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
-                        '物語を作る人のための 世界観設定ノート', '榎本秋')
+                        '物語を作る人のための 世界観設定ノート', '榎本秋'),
+                    bk(rk('book', '6877975', '14084584', 'book/cabinet/8660/9784775308660.jpg', 'www19',
+                            '幻想レシピ ファンタジー世界のつくり方', '榎本秋'),
+                       null)
                 ]
             },
             romance: {
                 label: '恋愛',
-                items: []
+                items: [
+                    bk(rk('book', '1698293', '11287618', 'book/cabinet/5927/59273224.jpg', 'www19',
+                            'ボーイズラブ小説の書き方 「萌え」の伝え方、教えます。', '小説花丸編集部'),
+                       null)
+                ]
             },
             sf: {
                 label: 'SF',
-                items: []
+                items: [
+                    bk(rk('book', '14782983', '18457741', 'book/cabinet/6845/9784152096845.jpg', 'www19',
+                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編'),
+                       rk('kobo', '187c4befee5337dc9650143d9ad90cd8', '16540633', 'rakutenkobo-ebooks/cabinet/4778/2000005284778.jpg', 'www14',
+                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編'))
+                ]
             },
             historical: {
                 label: '歴史',
-                items: []
+                items: [
+                    bk(rk('book', '6405034', '13594053', 'book/cabinet/5265/9784844135265.jpg', 'www19',
+                            '時代小説を書く', '若桜木虔ほか'),
+                       null)
+                ]
             },
             horror: {
                 label: 'ホラー',
-                items: []
+                items: [
+                    bk(rk('book', '12704254', '16865466', 'book/cabinet/4898/9784309274898.jpg', 'www14',
+                            '恐怖の作法 ホラー映画の技術', '小中千昭'),
+                       rk('kobo', 'db1913186a4c34abb167ed981251c3a0', '16383252', 'rakutenkobo-ebooks/cabinet/2776/2000005102776.jpg', 'www14',
+                            '恐怖の作法 ホラー映画の技術', '小中千昭'))
+                ]
             },
             contemporary: {
                 label: '現代',
@@ -672,7 +769,7 @@
     // bk() のペアが表示対象に含まれる場合だけ、紙書籍／電子書籍の切り替えボタンを出す。
     // 切り替えでは、表示中の本はそのままに、リンク・画像・ピクセルだけを形式に合わせて
     // 差し替える（選び直しは、新しい解析結果を表示する通常の render の時だけ行う）。
-    // 短歌・俳句は本が未登録の間、タグ・スコアどちらの方式でも何も表示されない。
+    // 短歌・俳句は、本が登録されたグループ・タグについてだけ表示される。
     // 「紙書籍／電子書籍」の切り替えボタンを作る。押すと選択を保存して再描画する
     function formatToggle() {
         var box = el('div', 'margin:0 0 10px;');
