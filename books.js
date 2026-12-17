@@ -6,9 +6,11 @@
 //   items … 表示する本（rk() で、A8のリンクを作る）。1回の表示で、この中から1つをランダムに選ぶ。
 //            本を配列 [ rk(...), rk(...) ] にすると、セットとして一緒に表示する
 //
-// 小説については、AIが出力する弱点タグ（weakness_tags）に対応する TAGS.novel も使う。
+// 小説・詩・短歌・俳句については、AIが出力する弱点タグ（weakness_tags）に対応する TAGS も使う。
 //   TAGS の本は BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
 //   タグに対応する本が無い場合は、タグの親項目（タグ名の _ より前）の BOOKS から選ぶ。
+//   短歌・俳句は本が未登録のため、BOOKS / TAGS とも空のグループだけを用意してある。
+//   本を登録すると、そのまま表示されるようになる。
 //
 // 小説については、AIが出力するジャンル（genre）に対応する GENRE_BOOKS.novel も使う。
 //   GENRE_BOOKS の本も BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
@@ -141,6 +143,22 @@
                         'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
                 ]
             }
+        },
+        // 短歌・俳句は本が未登録（候補のリサーチと楽天データの取得が別フェーズ）。
+        // グループだけ用意しておき、本を登録すれば表示される。空の間は枠ごと出ない
+        tanka: {
+            structure: { label: '構成', items: [] },
+            imagery: { label: '情景', items: [] },
+            rhythm: { label: '調べ', items: [] },
+            technique: { label: '表現技法', items: [] },
+            resonance: { label: '余情・余韻', items: [] }
+        },
+        haiku: {
+            vocabulary: { label: '言葉選び', items: [] },
+            kireji: { label: '切れ字', items: [] },
+            rhythm: { label: 'リズム', items: [] },
+            shasei: { label: '写生・風刺', items: [] },
+            yohaku: { label: '余白の美', items: [] }
         }
     };
 
@@ -281,6 +299,105 @@
                         'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
                 ]
             }
+        },
+        // 詩用の弱点タグ → 本の対応（タグは main.py の weakness_tags の固定語彙と一致させること）
+        // BOOKS.poetry の各項目の2冊を、その項目の2タグへ1冊ずつ分けてある
+        poetry: {
+            metaphor_fresh: {
+                label: '比喩の鮮度',
+                items: [
+                    rk('book', '722853', '10514586', 'book/cabinet/2479/9784061492479.jpg', 'www11',
+                        'メタファー思考（講談社現代新書）', '瀬戸賢一')
+                ]
+            },
+            metaphor_symbol: {
+                label: '象徴・モチーフ',
+                items: [
+                    rk('book', '12175846', '16275288', 'book/cabinet/5631/9784480015631.jpg', 'www11',
+                        '比喩表現の世界 日本語のイメージを読む（筑摩選書）', '中村明')
+                ]
+            },
+            rhythm_flow: {
+                label: '行のリズム・改行',
+                items: [
+                    rk('book', '16919921', '20493810', 'book/cabinet/1323/9784097251323_1_16.jpg', 'www11',
+                        '二十億光年の孤独', '谷川俊太郎')
+                ]
+            },
+            rhythm_sound: {
+                label: '音の響き',
+                items: [
+                    rk('book', '1309330', '10946906', 'book/cabinet/1220/12203772.jpg', 'www11',
+                        '詩の日本語（中公文庫）', '大岡信')
+                ]
+            },
+            originality_viewpoint: {
+                label: '視点の独自性',
+                items: [
+                    rk('book', '12281767', '16399263', 'book/cabinet/2095/9784062882095_1_22.jpg', 'www10',
+                        '今を生きるための現代詩（講談社現代新書）', '渡邊十絲子')
+                ]
+            },
+            originality_language: {
+                label: '言葉の新規性',
+                items: [
+                    rk('kobo', '707cf12f9f223b20a38b958dbfcc462d', '11675341', 'rakutenkobo-ebooks/cabinet/8737/2000000238737.jpg', 'www11',
+                        'ランボー『地獄の季節』詩人になりたいあなたへ【電子書籍】', '野村喜和夫')
+                ]
+            },
+            depth_emotion: {
+                label: '感情の深さ',
+                items: [
+                    rk('book', '38283', '10027133', 'book/cabinet/0098/9784005000098_1_2.jpg', 'www11',
+                        '詩のこころを読む（岩波ジュニア新書）', '茨木のり子')
+                ]
+            },
+            depth_thought: {
+                label: '思想・テーマ',
+                items: [
+                    rk('book', '16014143', '19733600', 'book/cabinet/7066/9784309417066_1_2.jpg', 'www10',
+                        'きみの言い訳は最高の芸術（河出文庫）', '最果タヒ')
+                ]
+            },
+            vocabulary_choice: {
+                label: '語彙の選択',
+                items: [
+                    rk('book', '15496258', '19149874', 'book/cabinet/1511/9784003121511.jpg', 'www15',
+                        '詩の誕生（岩波文庫）', '大岡信')
+                ]
+            },
+            vocabulary_margin: {
+                label: '余白・行間',
+                items: [
+                    rk('book', '4390950', '12055741', 'book/cabinet/3252/9784480423252.jpg', 'www11',
+                        '詩ってなんだろう（ちくま文庫）', '谷川俊太郎')
+                ]
+            }
+        },
+        // 短歌・俳句は本が未登録のため、タグのグループだけ用意してある（本を登録すれば表示される）
+        tanka: {
+            structure_form: { label: '一首の構造', items: [] },
+            structure_flow: { label: '連作の流れ', items: [] },
+            imagery_scene: { label: '情景描写', items: [] },
+            imagery_emotion: { label: '感情の映像化', items: [] },
+            rhythm_kugire: { label: '句切れ', items: [] },
+            rhythm_onji: { label: '音数・リズム', items: [] },
+            technique_hyogen: { label: '比喩・見立て', items: [] },
+            technique_kotoba: { label: '口語と文語', items: [] },
+            resonance_yojo: { label: '余情', items: [] },
+            resonance_hibiki: { label: '言葉の響き', items: [] }
+        },
+        haiku: {
+            vocabulary_kigo: { label: '季語の活かし方', items: [] },
+            vocabulary_word: { label: '言葉選び', items: [] },
+            kireji_effect: { label: '切れ字の効果', items: [] },
+            kireji_ma: { label: '間・テンポ', items: [] },
+            rhythm_goshichi: { label: '五七五のリズム', items: [] },
+            rhythm_hacho: { label: '破調', items: [] },
+            shasei_scene: { label: '写生', items: [] },
+            shasei_satire: { label: '風刺・機微', items: [] },
+            yohaku_cut: { label: '削ぎ落とし', items: [] },
+            yohaku_imagination: { label: '想像の広がり', items: [] }
         }
     };
 
@@ -374,13 +491,15 @@
     }
 
     // extra.weaknessTags のうち、タグ対応か親項目フォールバックで本を引けるものを、重複なく返す
-    function validTags(extra) {
+    // kind を省略した場合は 'novel'（従来の呼び出しとの互換のため）
+    function validTags(extra, kind) {
+        kind = kind || 'novel';
         if (!extra || !Array.isArray(extra.weaknessTags)) { return []; }
         var out = [];
         extra.weaknessTags.forEach(function (tag) {
             if (typeof tag !== 'string' || out.indexOf(tag) >= 0) { return; }
             var parent = tag.split('_')[0];
-            if (hasBooks((TAGS.novel || {})[tag]) || hasBooks((BOOKS.novel || {})[parent])) {
+            if (hasBooks((TAGS[kind] || {})[tag]) || hasBooks((BOOKS[kind] || {})[parent])) {
                 out.push(tag);
             }
         });
@@ -388,13 +507,15 @@
     }
 
     // 1つのタグについて { tag, label, books } を返す。タグ対応に本が無ければ親項目の BOOKS から選ぶ
-    function tagPick(tag, extra, tags) {
-        var group = (TAGS.novel || {})[tag];
+    // kind を省略した場合は 'novel'（従来の呼び出しとの互換のため）
+    function tagPick(tag, extra, tags, kind) {
+        kind = kind || 'novel';
+        var group = (TAGS[kind] || {})[tag];
         if (hasBooks(group)) {
             var books = pickFromItems(group.items, extra, tags);
             if (books) { return { tag: tag, label: group.label, books: books }; }
         }
-        var parentGroup = (BOOKS.novel || {})[tag.split('_')[0]];
+        var parentGroup = (BOOKS[kind] || {})[tag.split('_')[0]];
         if (hasBooks(parentGroup)) {
             var fallback = pickFromItems(parentGroup.items, extra, tags);
             if (fallback) { return { tag: tag, label: parentGroup.label, books: fallback }; }
@@ -457,24 +578,25 @@
     }
 
     // container に、おすすめの本を描く。scores は analysis_scores
-    // extra = { weaknessTags, genre } は任意（小説のみ）。
-    // 小説で有効な weaknessTags があれば先頭2タグから1冊ずつ選ぶ。無ければ従来方式
+    // extra = { weaknessTags, genre } は任意（genre は小説のみ）。
+    // 有効な weaknessTags があれば先頭2タグから1冊ずつ選ぶ。無ければ従来方式
     // （点数の低い2項目・同点は全部から1冊ずつランダム）。
     // どちらの方式でも「ミステリーの書き方」は genre が mystery の時か
     // logic_mystery タグがある時だけ候補に入れる。
     // 小説では、genre に対応するジャンル本（GENRE_BOOKS）があれば、通常の表示
     // （最大2つ）に1冊追加する。既に表示中の本は追加しない。
+    // 短歌・俳句は本が未登録の間、タグ・スコアどちらの方式でも何も表示されない。
     function render(container, kind, scores, extra) {
         container.textContent = '';
         extra = extra || {};
-        var tags = (kind === 'novel') ? validTags(extra) : [];
+        var tags = validTags(extra, kind);
         var picks = [];
         var byTags = false;
 
         if (tags.length) {
             byTags = true;
             tags.slice(0, 2).forEach(function (tag) {
-                var p = tagPick(tag, extra, tags);
+                var p = tagPick(tag, extra, tags, kind);
                 if (p) { picks.push(p); }
             });
         }

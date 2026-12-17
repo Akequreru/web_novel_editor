@@ -43,6 +43,65 @@ ALLOWED_GENRES = (
     "mystery", "fantasy", "romance", "sf", "historical", "horror", "contemporary", "other",
 )
 
+# 詩・短歌・俳句の weakness_tags の許可リスト（各プロンプトの固定語彙と一致させること）
+ALLOWED_POETRY_WEAKNESS_TAGS = (
+    "metaphor_fresh", "metaphor_symbol",
+    "rhythm_flow", "rhythm_sound",
+    "originality_viewpoint", "originality_language",
+    "depth_emotion", "depth_thought",
+    "vocabulary_choice", "vocabulary_margin",
+)
+ALLOWED_TANKA_WEAKNESS_TAGS = (
+    "structure_form", "structure_flow",
+    "imagery_scene", "imagery_emotion",
+    "rhythm_kugire", "rhythm_onji",
+    "technique_hyogen", "technique_kotoba",
+    "resonance_yojo", "resonance_hibiki",
+)
+ALLOWED_HAIKU_WEAKNESS_TAGS = (
+    "vocabulary_kigo", "vocabulary_word",
+    "kireji_effect", "kireji_ma",
+    "rhythm_goshichi", "rhythm_hacho",
+    "shasei_scene", "shasei_satire",
+    "yohaku_cut", "yohaku_imagination",
+)
+
+
+def _clean_weakness_tags(data, allowed):
+    """weakness_tags を許可リストで整える（重複除去・最大3つ・文字列以外除去）。
+
+    フィールドが無い・型が違う場合でも壊れないよう、weakness_tags=[] を補う。
+    """
+    cleaned = []
+    tags = data.get("weakness_tags")
+    if isinstance(tags, list):
+        for tag in tags:
+            if isinstance(tag, str) and tag in allowed and tag not in cleaned:
+                cleaned.append(tag)
+                if len(cleaned) >= 3:
+                    break
+    data["weakness_tags"] = cleaned
+    return data
+
+
+def sanitize_weakness_tags(data, allowed):
+    """詩・短歌・俳句用: weakness_tags だけを許可リストで整える。"""
+    if not isinstance(data, dict):
+        return data
+    return _clean_weakness_tags(data, allowed)
+
+
+def sanitize_poetry_result(data):
+    return sanitize_weakness_tags(data, ALLOWED_POETRY_WEAKNESS_TAGS)
+
+
+def sanitize_tanka_result(data):
+    return sanitize_weakness_tags(data, ALLOWED_TANKA_WEAKNESS_TAGS)
+
+
+def sanitize_haiku_result(data):
+    return sanitize_weakness_tags(data, ALLOWED_HAIKU_WEAKNESS_TAGS)
+
 
 def sanitize_novel_result(data):
     """小説下読みの結果に含まれる weakness_tags / genre を許可リストで整える。
@@ -51,15 +110,7 @@ def sanitize_novel_result(data):
     """
     if not isinstance(data, dict):
         return data
-    cleaned = []
-    tags = data.get("weakness_tags")
-    if isinstance(tags, list):
-        for tag in tags:
-            if isinstance(tag, str) and tag in ALLOWED_WEAKNESS_TAGS and tag not in cleaned:
-                cleaned.append(tag)
-                if len(cleaned) >= 3:
-                    break
-    data["weakness_tags"] = cleaned
+    _clean_weakness_tags(data, ALLOWED_WEAKNESS_TAGS)
     genre = data.get("genre")
     data["genre"] = genre if isinstance(genre, str) and genre in ALLOWED_GENRES else "other"
     return data
@@ -175,6 +226,14 @@ SYSTEM_PROMPT_TANKA = """
   サトウ（社会人男性）: 本歌取り、高度な比喩、緻密な知性的ロジックを求める。
   ハルカ（社会人女性）: 言葉の品格、伝統的な和歌の響き、テーマの深さを重視。
 4.総括（Summary）: 4人の読者の反応と歌人の分析を統合し、この作品の「意識すべきターゲット層（年齢、職業、生い立ちなど）」、「今すぐ直すべき最優先事項」と「作品の可能性」を500文字程度で総括してください。
+5.弱点タグ（weakness_tags）: おすすめの本を選ぶために使います。
+・weakness_tags は、以下の固定語彙の中からのみ選んでください。語彙にないタグを新しく作らないでください。
+  structure_form（一首の構造）, structure_flow（連作の流れ）,
+  imagery_scene（情景描写）, imagery_emotion（感情の映像化）,
+  rhythm_kugire（句切れ）, rhythm_onji（音数・字余り字足らず）,
+  technique_hyogen（比喩・見立て）, technique_kotoba（口語と文語）,
+  resonance_yojo（余情）, resonance_hibiki（言葉の響き）
+・選び方: 点数の低い項目と、編集者分析の「悪い点」に対応するものを、優先度順に最大3つまで選んでください。
 
 【出力フォーマット】
 以下のJSONフォーマットのみで出力してください。キー名は変更しないでください。
@@ -183,6 +242,7 @@ SYSTEM_PROMPT_TANKA = """
   "analysis_scores": {
     "structure": 0, "imagery": 0, "rhythm": 0, "technique": 0, "resonance": 0
   },
+  "weakness_tags": ["rhythm_onji", "technique_kotoba"],
   "editor": {
     "good": ["", "", "", "", ""],
     "bad": ["", "", "", "", ""]
@@ -243,6 +303,14 @@ SYSTEM_PROMPT_HAIKU = """
   サトウ（社会人男性）: 仕掛けられたトリック、高度な比喩・ダブルミーニングなど、知的な構成力を求める。
   ハルカ（社会人女性）: 伝統的な歳時記の重み、厳格な写生、正統派の格調高い俳趣味を重視する。
 4.総括（Summary）: 4人の読者の反応と編集者の分析を統合し、この作品の「意識すべきターゲット層（年齢、職業、生い立ちなど）」、「今すぐ直すべき最優先事項」と「作品の可能性」を500文字程度で総括してください。
+5.弱点タグ（weakness_tags）: おすすめの本を選ぶために使います。
+・weakness_tags は、以下の固定語彙の中からのみ選んでください。語彙にないタグを新しく作らないでください。
+  vocabulary_kigo（季語の活かし方）, vocabulary_word（言葉選び）,
+  kireji_effect（切れ字の効果）, kireji_ma（間・テンポ）,
+  rhythm_goshichi（五七五のリズム）, rhythm_hacho（破調）,
+  shasei_scene（写生）, shasei_satire（風刺・機微）,
+  yohaku_cut（削ぎ落とし）, yohaku_imagination（想像の広がり）
+・選び方: 点数の低い項目と、編集者分析の「悪い点」に対応するものを、優先度順に最大3つまで選んでください。
 
 【出力フォーマット】
 以下のJSONフォーマットのみで出力してください。キー名は変更しないでください。
@@ -251,6 +319,7 @@ SYSTEM_PROMPT_HAIKU = """
   "analysis_scores": {
     "kigo": 0, "kireji": 0, "rhythm": 0, "shasei": 0, "yohaku": 0
   },
+  "weakness_tags": ["vocabulary_kigo", "rhythm_hacho"],
   "editor": {
     "good": ["", "", "", "", ""],
     "bad": ["", "", "", "", ""]
@@ -301,6 +370,14 @@ SYSTEM_PROMPT_POETRY = """
   サトウ（社会人男性）: 現代詩の難解なロジック、隠された暗号、文脈の構造美を読み解きたい知性派。
   ハルカ（社会人女性）: 思想の深さ、歴史や社会を風刺する重厚なテーマ性、格調高い文学性を求める。
 4.総括（Summary）: 4人の読者の反応と編集者の分析を統合し、この作品の「意識すべきターゲット層（年齢、職業、生い立ちなど）」、「今すぐ直すべき最優先事項」と「作品の可能性」を500文字程度で総括してください。
+5.弱点タグ（weakness_tags）: おすすめの本を選ぶために使います。
+・weakness_tags は、以下の固定語彙の中からのみ選んでください。語彙にないタグを新しく作らないでください。
+  metaphor_fresh（比喩の鮮度）, metaphor_symbol（象徴・モチーフ）,
+  rhythm_flow（行のリズム・改行）, rhythm_sound（音の響き）,
+  originality_viewpoint（視点の独自性）, originality_language（言葉の新規性）,
+  depth_emotion（感情の深さ）, depth_thought（思想・テーマ）,
+  vocabulary_choice（語彙の選択）, vocabulary_margin（余白・行間）
+・選び方: 点数の低い項目と、編集者分析の「悪い点」に対応するものを、優先度順に最大3つまで選んでください。
 
 【出力フォーマット】
 以下のJSONフォーマットのみで出力してください。キー名は変更しないでください。
@@ -309,6 +386,7 @@ SYSTEM_PROMPT_POETRY = """
   "analysis_scores": {
     "metaphor": 0, "rhythm": 0, "originality": 0, "depth": 0, "vocabulary": 0
   },
+  "weakness_tags": ["metaphor_fresh", "vocabulary_margin"],
   "editor": {
     "good": ["", "", "", "", ""],
     "bad": ["", "", "", "", ""]
@@ -584,7 +662,7 @@ async def analyze_tanka(request: Request = None, text: str = Form(None), mode: s
             ),
             contents=user_input
         )
-        return json.loads(clean_json_text(response.text))
+        return sanitize_tanka_result(json.loads(clean_json_text(response.text)))
     except Exception as e:
         return {"error": f"短歌の解析に失敗しました: {str(e)}"}
 
@@ -622,7 +700,7 @@ async def analyze_haiku(request: Request = None, text: str = Form(None), mode: s
             ),
             contents=user_input
         )
-        return json.loads(clean_json_text(response.text))
+        return sanitize_haiku_result(json.loads(clean_json_text(response.text)))
     except Exception as e:
         return {"error": f"俳句の解析に失敗しました: {str(e)}"}
 
@@ -660,7 +738,7 @@ async def analyze_poetry(request: Request = None, text: str = Form(None), mode: 
             ),
             contents=user_input
         )
-        return json.loads(clean_json_text(response.text))
+        return sanitize_poetry_result(json.loads(clean_json_text(response.text)))
     except Exception as e:
         return {"error": f"詩の解析に失敗しました: {str(e)}"}
     
