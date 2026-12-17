@@ -19,6 +19,13 @@
 //   無い本は、ある方を表示して「（電子版なし）」等の注記を添える。
 //   従来の単体の rk(...) はそのまま使え、切り替えの対象にはならない。
 //
+// 短詩形については、AIが出力する形式（form）に対応する FORM_BOOKS も使う。
+//   形式に専用書がある場合だけ、タグ本とは別に1冊追加する（タイトルが重複する場合は追加しない）。
+//   詩は extra.form（free/prose/fixed）、俳句は extra.form（yuki/muki/jiyuritsu/hacho）、
+//   短歌は extra.form に style（bungo/kogo/mixed）を渡す。
+//   川柳（kind 'senryu'）は独立カテゴリで、BOOKS.senryu.general の常備枠
+//   （はじめての五七五）を、タグ本と重ならない時に1冊追加する。
+//
 // 小説については、AIが出力するジャンル（genre）に対応する GENRE_BOOKS.novel も使う。
 //   GENRE_BOOKS の本も BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
 //   本が登録されているジャンルだけ、通常の表示に1冊追加する（重複する本は追加しない）。
@@ -240,7 +247,11 @@
                     bk(rk('book', '1711115', '11298343', 'book/cabinet/1061/10610083.jpg', 'www19',
                             '考える短歌', '俵万智'),
                        rk('kobo', '8da495a65605306f9d1f87139415a5ae', '11569825', 'rakutenkobo-ebooks/cabinet/0646/2000000120646.jpg', 'www19',
-                            '考える短歌', '俵万智'))
+                            '考える短歌', '俵万智')),
+                    bk(rk('book', '17686256', '21109195', 'book/cabinet/2866/9784140162866_1_4.jpg', 'www19',
+                            'NHK短歌 シン・短歌入門', '笹公人'),
+                       rk('kobo', '05bb77c8e6103c0290e069cc6c4b9fe9', '23021807', 'rakutenkobo-ebooks/cabinet/4161/2000014234161.jpg', 'www19',
+                            'NHK短歌 シン・短歌入門', '笹公人'))
                 ]
             },
             imagery: { label: '情景', items: [] },
@@ -274,6 +285,78 @@
             rhythm: { label: 'リズム', items: [] },
             shasei: { label: '写生・風刺', items: [] },
             yohaku: { label: '余白の美', items: [] }
+        },
+        // 川柳は独立カテゴリ。グループキーは川柳の analysis_scores のキーと一致させる。
+        // general はスコア連動ではなく、タグ外の常備枠（はじめての五七五）用
+        senryu: {
+            satire: {
+                label: '穿ち',
+                items: [
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史'),
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'))
+                ]
+            },
+            humor: {
+                label: 'おかしみ',
+                items: [
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修')),
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'))
+                ]
+            },
+            karumi: {
+                label: '軽み',
+                items: [
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男')),
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史')
+                ]
+            },
+            observation: {
+                label: '観察',
+                items: [
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修')),
+                    bk(rk('book', '17733649', '21148339', 'book/cabinet/3969/9784865283969_1_2.jpg', 'www19',
+                            '宇宙人のためのせんりゅう入門', '暮田真名'),
+                       rk('kobo', '0d11f4e7435f393eb114510671e8b372', '23022757', 'rakutenkobo-ebooks/cabinet/5314/2000014235314.jpg', 'www14',
+                            '宇宙人のためのせんりゅう入門', '暮田真名'))
+                ]
+            },
+            technique: {
+                label: '言葉と定型',
+                items: [
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男')),
+                    rk('book', '16772968', '20383216', 'book/cabinet/9795/9784309029795_1_5.jpg', 'www14',
+                        'いちばんやさしい！楽しい！シルバー川柳入門（新装版）', '水野タケシ')
+                ]
+            },
+            general: {
+                label: '川柳の基本',
+                items: [
+                    bk(rk('book', '17087245', '20617545', 'book/cabinet/6250/9784780426250_1_4.jpg', 'www14',
+                            'はじめての五七五 違いがわかる「俳句・川柳」上達のポイント 新装版', '上野貴子・江畑哲男 監修'),
+                       rk('kobo', '2a0ea098eb543245bcecffc0d3e02b9c', '21229216', 'rakutenkobo-ebooks/cabinet/6617/2000011236617.jpg', 'www19',
+                            'はじめての五七五 違いがわかる「俳句・川柳」上達のポイント 新装版', '上野貴子・江畑哲男 監修'))
+                ]
+            }
         }
     };
 
@@ -491,113 +574,269 @@
             }
         },
         // 詩用の弱点タグ → 本の対応（タグは main.py の weakness_tags の固定語彙と一致させること）
-        // 基本は BOOKS.poetry の各項目の2冊を、その項目の2タグへ1冊ずつ分けてある。
-        // rhythm と originality は、技術本だけに限る方針で作品集を外したため、
-        // 残った1冊を2タグ両方で使っている
+        // 2026-12-18 の再調査（research_short_forms_deep.md）で、本命・次点の2冊構成に差し替えた。
+        // 同じ本が複数タグを兼ねるのは仕様どおり
         poetry: {
             metaphor_fresh: {
                 label: '比喩の鮮度',
                 items: [
-                    rk('book', '722853', '10514586', 'book/cabinet/2479/9784061492479.jpg', 'www11',
-                        'メタファー思考（講談社現代新書）', '瀬戸賢一')
+                    bk(rk('book', '14977189', '18605544', 'book/cabinet/8054/9784480098054_1_179.jpg', 'www14',
+                            'よくわかるメタファー', '瀬戸賢一'),
+                       rk('kobo', 'c36f362551e33417bcae7220542263db', '16807428', 'rakutenkobo-ebooks/cabinet/4946/2000005574946.jpg', 'www19',
+                            'よくわかるメタファー', '瀬戸賢一')),
+                    bk(rk('book', '535989', '10378865', 'book/cabinet/0298/9784061590298.jpg', 'www14',
+                            'レトリック感覚', '佐藤信夫'),
+                       rk('kobo', 'c1a26e341fad31e8a4141657a414093e', '16991721', 'rakutenkobo-ebooks/cabinet/9662/2000005849662.jpg', 'www19',
+                            'レトリック感覚', '佐藤信夫')),
+                    rk('book', '18494118', '21839682', 'book/cabinet/2724/9784251092724_1_3.jpg', 'www14',
+                        '詩を知りたい！ 2 「比喩法」「擬人法」の詩', '白坂洋一 監修')
                 ]
             },
             metaphor_symbol: {
                 label: '象徴・モチーフ',
                 items: [
-                    rk('book', '12175846', '16275288', 'book/cabinet/5631/9784480015631.jpg', 'www11',
-                        '比喩表現の世界 日本語のイメージを読む（筑摩選書）', '中村明')
+                    rk('book', '17287918', '20773603', 'book/cabinet/2910/9784469012910_1_7.jpg', 'www14',
+                        '［例解］現代レトリック事典', '瀬戸賢一・宮畑一範・小倉雅明 編著'),
+                    rk('book', '18432676', '21788806', 'book/cabinet/3849/9784896943849_1_3.jpg', 'www19',
+                        '図説 世界シンボル事典（軽装版）', 'ハンス・ビーダーマン')
                 ]
             },
             rhythm_flow: {
                 label: '行のリズム・改行',
                 items: [
-                    rk('book', '1309330', '10946906', 'book/cabinet/1220/12203772.jpg', 'www11',
-                        '詩の日本語（中公文庫）', '大岡信')
+                    rk('book', '16833691', '20426237', 'book/cabinet/2359/9784909542359_1_65.jpg', 'www14',
+                        '詩のトリセツ', '小林真大'),
+                    rk('book', '18494117', '21839728', 'book/cabinet/2731/9784251092731_1_3.jpg', 'www14',
+                        '詩を知りたい！ 3 「反復法」「対句法」の詩', '白坂洋一 監修')
                 ]
             },
             rhythm_sound: {
                 label: '音の響き',
                 items: [
-                    rk('book', '1309330', '10946906', 'book/cabinet/1220/12203772.jpg', 'www11',
-                        '詩の日本語（中公文庫）', '大岡信')
+                    bk(rk('book', '16166403', '19879698', 'book/cabinet/9146/9784490109146.jpg', 'www14',
+                            '文章を彩る 表現技法の辞典', '中村明'),
+                       rk('kobo', '8b4b10a8c1b5314595812cbc26a4bc77', '25390865', 'rakutenkobo-ebooks/cabinet/7788/2000018657788.jpg', 'www14',
+                            '文章を彩る 表現技法の辞典', '中村明')),
+                    rk('book', '16350736', '20031976', 'book/cabinet/9191/9784490109191.jpg', 'www14',
+                        '類語分類 感覚表現辞典', '中村明')
                 ]
             },
             originality_viewpoint: {
                 label: '視点の独自性',
                 items: [
-                    rk('book', '12281767', '16399263', 'book/cabinet/2095/9784062882095_1_22.jpg', 'www10',
-                        '今を生きるための現代詩（講談社現代新書）', '渡邊十絲子')
+                    bk(rk('book', '16166403', '19879698', 'book/cabinet/9146/9784490109146.jpg', 'www14',
+                            '文章を彩る 表現技法の辞典', '中村明'),
+                       rk('kobo', '8b4b10a8c1b5314595812cbc26a4bc77', '25390865', 'rakutenkobo-ebooks/cabinet/7788/2000018657788.jpg', 'www14',
+                            '文章を彩る 表現技法の辞典', '中村明')),
+                    rk('book', '16833691', '20426237', 'book/cabinet/2359/9784909542359_1_65.jpg', 'www14',
+                        '詩のトリセツ', '小林真大')
                 ]
             },
             originality_language: {
                 label: '言葉の新規性',
                 items: [
-                    rk('book', '12281767', '16399263', 'book/cabinet/2095/9784062882095_1_22.jpg', 'www10',
-                        '今を生きるための現代詩（講談社現代新書）', '渡邊十絲子')
+                    bk(rk('book', '551373', '10390113', 'book/cabinet/0615/06159043.jpg', 'www14',
+                            'レトリック認識', '佐藤信夫'),
+                       rk('kobo', '140fe2974d6939c7bdf99d4f9410e5a2', '17220646', 'rakutenkobo-ebooks/cabinet/7596/2000006127596.jpg', 'www19',
+                            'レトリック認識', '佐藤信夫')),
+                    bk(rk('book', '1516295', '11120731', 'book/cabinet/0050/00500418.jpg', 'www14',
+                            '日本語のレトリック', '瀬戸賢一'),
+                       rk('kobo', 'eeb85234edc03c578ca60e50484065bd', '26518299', 'rakutenkobo-ebooks/cabinet/3658/2000020983658.jpg', 'www14',
+                            '日本語のレトリック', '瀬戸賢一'))
                 ]
             },
             depth_emotion: {
                 label: '感情の深さ',
                 items: [
-                    rk('book', '38283', '10027133', 'book/cabinet/0098/9784005000098_1_2.jpg', 'www11',
-                        '詩のこころを読む（岩波ジュニア新書）', '茨木のり子')
+                    bk(rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www19',
+                            '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン、ベッカ・パグリッシ'),
+                       rk('kobo', 'eaed0e647a7d30aaaa6d450a7f799ec7', '19258098', 'rakutenkobo-ebooks/cabinet/1883/2000008551883.jpg', 'www19',
+                            '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン、ベッカ・パグリッシ')),
+                    bk(rk('book', '14999177', '18619844', 'book/cabinet/6291/9784053046291.jpg', 'www19',
+                            '感情ことば選び辞典', '学研辞典編集部 編'),
+                       rk('kobo', '5531086c7cc3358f8dd8b0e7db57ea93', '19624309', 'rakutenkobo-ebooks/cabinet/9137/2000009119137.jpg', 'www14',
+                            '感情ことば選び辞典', '学研辞典編集部 編'))
                 ]
             },
             depth_thought: {
                 label: '思想・テーマ',
                 items: [
-                    rk('book', '16014143', '19733600', 'book/cabinet/7066/9784309417066_1_2.jpg', 'www10',
-                        'きみの言い訳は最高の芸術（河出文庫）', '最果タヒ')
+                    rk('book', '1746460', '11328250', 'book/cabinet/7837/78372005.jpg', 'www19',
+                        '現代詩作マニュアル ―詩の森に踏み込むために', '野村喜和夫'),
+                    rk('book', '17287918', '20773603', 'book/cabinet/2910/9784469012910_1_7.jpg', 'www14',
+                        '［例解］現代レトリック事典', '瀬戸賢一・宮畑一範・小倉雅明 編著')
                 ]
             },
             vocabulary_choice: {
                 label: '語彙の選択',
                 items: [
-                    rk('book', '15496258', '19149874', 'book/cabinet/1511/9784003121511.jpg', 'www15',
-                        '詩の誕生（岩波文庫）', '大岡信')
+                    bk(rk('book', '1606744', '11202616', 'book/cabinet/6768/9784053016768_1_2.jpg', 'www14',
+                            'ことば選び実用辞典', '学研辞典編集部 編'),
+                       rk('kobo', '188848ff8af2351bb0e2fe4e21bca638', '19624308', 'rakutenkobo-ebooks/cabinet/9135/2000009119135.jpg', 'www19',
+                            'ことば選び実用辞典', '学研辞典編集部 編')),
+                    bk(rk('book', '15635315', '19326579', 'book/cabinet/7021/9784053047021_1_3.jpg', 'www19',
+                            '美しい日本語選び辞典', '学研辞典編集部 編'),
+                       rk('kobo', '6514485cfce93062810904294beac16e', '19624307', 'rakutenkobo-ebooks/cabinet/9136/2000009119136.jpg', 'www14',
+                            '美しい日本語選び辞典', '学研辞典編集部 編'))
                 ]
             },
             vocabulary_margin: {
                 label: '余白・行間',
                 items: [
-                    rk('book', '4390950', '12055741', 'book/cabinet/3252/9784480423252.jpg', 'www11',
-                        '詩ってなんだろう（ちくま文庫）', '谷川俊太郎')
+                    bk(rk('book', '16166403', '19879698', 'book/cabinet/9146/9784490109146.jpg', 'www14',
+                            '文章を彩る 表現技法の辞典', '中村明'),
+                       rk('kobo', '8b4b10a8c1b5314595812cbc26a4bc77', '25390865', 'rakutenkobo-ebooks/cabinet/7788/2000018657788.jpg', 'www14',
+                            '文章を彩る 表現技法の辞典', '中村明')),
+                    rk('book', '18494119', '21839699', 'book/cabinet/2717/9784251092717_1_3.jpg', 'www14',
+                        '詩を知りたい！ 1 「倒置法」「体言止め」の詩', '白坂洋一 監修')
                 ]
             }
         },
-        // 短歌・俳句は、一部のタグにだけ本を登録してある（残りは本を登録すれば表示される）
+        // 短歌・俳句も、2026-12-18 の再調査（research_short_forms_deep.md）で全タグに本命・次点を登録した
         tanka: {
             structure_form: {
                 label: '一首の構造',
                 items: [
-                    bk(rk('book', '1711115', '11298343', 'book/cabinet/1061/10610083.jpg', 'www19',
-                            '考える短歌', '俵万智'),
-                       rk('kobo', '8da495a65605306f9d1f87139415a5ae', '11569825', 'rakutenkobo-ebooks/cabinet/0646/2000000120646.jpg', 'www19',
-                            '考える短歌', '俵万智'))
+                    bk(rk('book', '11374621', '15584632', 'book/cabinet/4021/9784044054021_1_23.jpg', 'www19',
+                            '今はじめる人のための短歌入門', '岡井隆'),
+                       rk('kobo', 'ec5ac0fda98a3759bc2136c977915443', '12991770', 'rakutenkobo-ebooks/cabinet/6019/2000001556019.jpg', 'www19',
+                            '今はじめる人のための短歌入門', '岡井隆')),
+                    rk('book', '6866987', '14061749', 'book/cabinet/6694/9784005006694_1_3.jpg', 'www14',
+                        '短歌をつくろう', '栗木京子')
                 ]
             },
-            structure_flow: { label: '連作の流れ', items: [] },
-            imagery_scene: { label: '情景描写', items: [] },
-            imagery_emotion: { label: '感情の映像化', items: [] },
-            rhythm_kugire: { label: '句切れ', items: [] },
-            rhythm_onji: { label: '音数・リズム', items: [] },
+            structure_flow: {
+                label: '連作の流れ',
+                items: [
+                    bk(rk('book', '18830759', '22115140', 'book/cabinet/2903/9784140162903_1_2.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直'),
+                       rk('kobo', '502af65dee483216b9c4d720acd52d2e', '27239271', 'rakutenkobo-ebooks/cabinet/0575/2000022520575.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直')),
+                    bk(rk('book', '17664460', '21091769', 'book/cabinet/5830/9784863855830_1_63.jpg', 'www19',
+                            '起きられない朝のための短歌入門', '我妻俊樹・平岡直子'),
+                       rk('kobo', '7e8e18e325513c0b840f717943a11878', '22978969', 'rakutenkobo-ebooks/cabinet/9703/2000014169703.jpg', 'www19',
+                            '起きられない朝のための短歌入門', '我妻俊樹・平岡直子'))
+                ]
+            },
+            imagery_scene: {
+                label: '情景描写',
+                items: [
+                    rk('book', '894570', '10640750', 'book/cabinet/0276/9784752210276.jpg', 'www14',
+                        '短歌の技法（イメージ・比喩）', '嶋岡晨'),
+                    bk(rk('book', '13343862', '17551893', 'book/cabinet/3096/9784537213096.jpg', 'www14',
+                            'はじめてのやさしい短歌のつくりかた', '横山未来子'),
+                       rk('kobo', '8c0601354f563366a14701d93547a715', '15112277', 'rakutenkobo-ebooks/cabinet/5332/2000003825332.jpg', 'www19',
+                            'はじめてのやさしい短歌のつくりかた', '横山未来子'))
+                ]
+            },
+            imagery_emotion: {
+                label: '感情の映像化',
+                items: [
+                    bk(rk('book', '18167496', '21551703', 'book/cabinet/0209/9784594100209_1_5.jpg', 'www19',
+                            '「詠む」からはじめる ときめく短歌入門', '挿元おみそ'),
+                       rk('kobo', '03f9b68956413f91a483ecde0b8566a8', '24623587', 'rakutenkobo-ebooks/cabinet/5955/2000017335955.jpg', 'www14',
+                            '「詠む」からはじめる ときめく短歌入門', '挿元おみそ')),
+                    rk('book', '894570', '10640750', 'book/cabinet/0276/9784752210276.jpg', 'www14',
+                        '短歌の技法（イメージ・比喩）', '嶋岡晨')
+                ]
+            },
+            rhythm_kugire: {
+                label: '句切れ',
+                items: [
+                    bk(rk('book', '18830759', '22115140', 'book/cabinet/2903/9784140162903_1_2.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直'),
+                       rk('kobo', '502af65dee483216b9c4d720acd52d2e', '27239271', 'rakutenkobo-ebooks/cabinet/0575/2000022520575.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直')),
+                    bk(rk('book', '16383723', '20065803', 'book/cabinet/3463/9784344903463.jpg', 'www14',
+                            '知識ゼロからの短歌入門', '佐佐木幸綱 監修'),
+                       rk('kobo', '4c1a3f51016c3f29a6bb81dfeac7a498', '19351213', 'rakutenkobo-ebooks/cabinet/7229/2000008727229.jpg', 'www14',
+                            '知識ゼロからの短歌入門', '佐佐木幸綱 監修'))
+                ]
+            },
+            rhythm_onji: {
+                label: '音数・リズム',
+                items: [
+                    rk('book', '16518955', '20183377', 'book/cabinet/4232/9784780424232.jpg', 'www14',
+                        '基礎からわかる はじめての短歌', '高田ほのか 監修'),
+                    bk(rk('book', '13343862', '17551893', 'book/cabinet/3096/9784537213096.jpg', 'www14',
+                            'はじめてのやさしい短歌のつくりかた', '横山未来子'),
+                       rk('kobo', '8c0601354f563366a14701d93547a715', '15112277', 'rakutenkobo-ebooks/cabinet/5332/2000003825332.jpg', 'www19',
+                            'はじめてのやさしい短歌のつくりかた', '横山未来子'))
+                ]
+            },
             technique_hyogen: {
                 label: '比喩・見立て',
                 items: [
-                    bk(rk('book', '12207187', '16306487', 'book/cabinet/5111/9784106105111.jpg', 'www14',
-                            '短歌のレシピ', '俵万智'),
-                       rk('kobo', '409cbed6e5c43a4cbf09261690982735', '11578155', 'rakutenkobo-ebooks/cabinet/8910/2000000138910.jpg', 'www14',
-                            '短歌のレシピ', '俵万智'))
+                    bk(rk('book', '13140011', '17333735', 'book/cabinet/2330/9784140162330.jpg', 'www19',
+                            '作歌のヒント 新版', '永田和宏'),
+                       rk('kobo', 'd683a059464838639b6e3c2a4bd405c3', '14315473', 'rakutenkobo-ebooks/cabinet/0462/2000002980462.jpg', 'www19',
+                            '作歌のヒント 新版', '永田和宏')),
+                    bk(rk('book', '16383723', '20065803', 'book/cabinet/3463/9784344903463.jpg', 'www14',
+                            '知識ゼロからの短歌入門', '佐佐木幸綱 監修'),
+                       rk('kobo', '4c1a3f51016c3f29a6bb81dfeac7a498', '19351213', 'rakutenkobo-ebooks/cabinet/7229/2000008727229.jpg', 'www14',
+                            '知識ゼロからの短歌入門', '佐佐木幸綱 監修'))
                 ]
             },
-            technique_kotoba: { label: '口語と文語', items: [] },
-            resonance_yojo: { label: '余情', items: [] },
-            resonance_hibiki: { label: '言葉の響き', items: [] }
+            technique_kotoba: {
+                label: '口語と文語',
+                items: [
+                    bk(rk('book', '18830759', '22115140', 'book/cabinet/2903/9784140162903_1_2.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直'),
+                       rk('kobo', '502af65dee483216b9c4d720acd52d2e', '27239271', 'rakutenkobo-ebooks/cabinet/0575/2000022520575.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直')),
+                    rk('book', '16250736', '19953559', 'book/cabinet/0443/9784752210443_1_4.jpg', 'www19',
+                        '短歌文法入門 改訂新版', '日本短歌総研')
+                ]
+            },
+            resonance_yojo: {
+                label: '余情',
+                items: [
+                    bk(rk('book', '13140011', '17333735', 'book/cabinet/2330/9784140162330.jpg', 'www19',
+                            '作歌のヒント 新版', '永田和宏'),
+                       rk('kobo', 'd683a059464838639b6e3c2a4bd405c3', '14315473', 'rakutenkobo-ebooks/cabinet/0462/2000002980462.jpg', 'www19',
+                            '作歌のヒント 新版', '永田和宏')),
+                    bk(rk('book', '18830759', '22115140', 'book/cabinet/2903/9784140162903_1_2.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直'),
+                       rk('kobo', '502af65dee483216b9c4d720acd52d2e', '27239271', 'rakutenkobo-ebooks/cabinet/0575/2000022520575.jpg', 'www19',
+                            'NHK短歌 短歌と出会ってしまったあなたに', '松村正直'))
+                ]
+            },
+            resonance_hibiki: {
+                label: '言葉の響き',
+                items: [
+                    bk(rk('book', '13140011', '17333735', 'book/cabinet/2330/9784140162330.jpg', 'www19',
+                            '作歌のヒント 新版', '永田和宏'),
+                       rk('kobo', 'd683a059464838639b6e3c2a4bd405c3', '14315473', 'rakutenkobo-ebooks/cabinet/0462/2000002980462.jpg', 'www19',
+                            '作歌のヒント 新版', '永田和宏')),
+                    rk('book', '15397144', '19057912', 'book/cabinet/0429/9784752210429.jpg', 'www14',
+                        '誰にも聞けない短歌の技法Q&A', '日本短歌総研')
+                ]
+            }
         },
         haiku: {
-            vocabulary_kigo: { label: '季語の活かし方', items: [] },
-            vocabulary_word: { label: '言葉選び', items: [] },
+            vocabulary_kigo: {
+                label: '季語の活かし方',
+                items: [
+                    bk(null,
+                       rk('kobo', '90c313b742c93a02a65d479810ca5cbb', '11533858', 'rakutenkobo-ebooks/cabinet/2942/2000000062942.jpg', 'www19',
+                            '一億人の季語入門', '長谷川櫂')),
+                    bk(rk('book', '15799592', '19499518', 'book/cabinet/4330/9784044004330_1_3.jpg', 'www14',
+                            '合本俳句歳時記 第五版', '角川書店 編'),
+                       rk('kobo', 'd1e4dcfc5d323438839f79d121ac0920', '18166020', 'rakutenkobo-ebooks/cabinet/7347/2000007257347.jpg', 'www14',
+                            '合本俳句歳時記 第五版', '角川書店 編'))
+                ]
+            },
+            vocabulary_word: {
+                label: '言葉選び',
+                items: [
+                    bk(rk('book', '18490335', '21836577', 'book/cabinet/4050/9784255014050_1_2.jpg', 'www19',
+                            '夏井いつきの俳句添削事典', '夏井いつき'),
+                       rk('kobo', '5b2263ede86731e2a165dd82e5c0e416', '25951903', 'rakutenkobo-ebooks/cabinet/9447/2000019639447.jpg', 'www14',
+                            '夏井いつきの俳句添削事典', '夏井いつき')),
+                    rk('book', '6489609', '13671622', 'book/cabinet/2849/9784046212849.jpg', 'www19',
+                        'わかりやすい俳句推敲入門', '矢野景一')
+                ]
+            },
             kireji_effect: {
                 label: '切れ字の効果',
                 items: [
@@ -611,13 +850,198 @@
                             '一億人の「切れ」入門', '長谷川櫂'))
                 ]
             },
-            kireji_ma: { label: '間・テンポ', items: [] },
-            rhythm_goshichi: { label: '五七五のリズム', items: [] },
-            rhythm_hacho: { label: '破調', items: [] },
-            shasei_scene: { label: '写生', items: [] },
-            shasei_satire: { label: '風刺・機微', items: [] },
-            yohaku_cut: { label: '削ぎ落とし', items: [] },
-            yohaku_imagination: { label: '想像の広がり', items: [] }
+            kireji_ma: {
+                label: '間・テンポ',
+                items: [
+                    rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
+                        '俳句のルール', '井上泰至 編'),
+                    rk('book', '3680208', '11546319', 'book/cabinet/9427/9784480089427.jpg', 'www14',
+                        '日本語のリズム ―四拍子文化論', '別宮貞徳')
+                ]
+            },
+            rhythm_goshichi: {
+                label: '五七五のリズム',
+                items: [
+                    bk(rk('book', '17777081', '21183886', 'book/cabinet/7102/9784794227102.jpg', 'www14',
+                            '俳句講座 季語と定型を極める', '岸本尚毅'),
+                       rk('kobo', '957ff4ed5ff63d95b5163265a672ed19', '23385684', 'rakutenkobo-ebooks/cabinet/0265/2000014930265.jpg', 'www14',
+                            '俳句講座 季語と定型を極める', '岸本尚毅')),
+                    bk(rk('book', '17420576', '20885262', 'book/cabinet/6402/9784794226402_1_2.jpg', 'www14',
+                            '音数で引く俳句歳時記・春', '西原天気 編'),
+                       rk('kobo', 'b34d8184c4de3f7ea438d646d718d383', '22365791', 'rakutenkobo-ebooks/cabinet/5771/2000013085771.jpg', 'www14',
+                            '音数で引く俳句歳時記・春', '西原天気 編'))
+                ]
+            },
+            rhythm_hacho: {
+                label: '破調',
+                items: [
+                    rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
+                        '俳句のルール', '井上泰至 編'),
+                    bk(rk('book', '17777081', '21183886', 'book/cabinet/7102/9784794227102.jpg', 'www14',
+                            '俳句講座 季語と定型を極める', '岸本尚毅'),
+                       rk('kobo', '957ff4ed5ff63d95b5163265a672ed19', '23385684', 'rakutenkobo-ebooks/cabinet/0265/2000014930265.jpg', 'www14',
+                            '俳句講座 季語と定型を極める', '岸本尚毅'))
+                ]
+            },
+            shasei_scene: {
+                label: '写生',
+                items: [
+                    bk(rk('book', '18176021', '21559965', 'book/cabinet/0597/9784003600597_1_5.jpg', 'www14',
+                            '俳諧大要', '正岡子規'),
+                       rk('kobo', '74706498a1563265bca9f674bda766ba', '24943635', 'rakutenkobo-ebooks/cabinet/8513/2000017718513.jpg', 'www14',
+                            '俳諧大要', '正岡子規')),
+                    rk('book', '18116052', '21503404', 'book/cabinet/9510/9784309039510_1_49.jpg', 'www14',
+                        '俳句読本', '高浜虚子')
+                ]
+            },
+            shasei_satire: {
+                label: '風刺・機微',
+                items: [
+                    rk('book', '6797627', '13995022', 'book/cabinet/1764/9784006021764_1_3.jpg', 'www14',
+                        '俳句のユーモア', '坪内稔典')
+                ]
+            },
+            yohaku_cut: {
+                label: '削ぎ落とし',
+                items: [
+                    bk(rk('book', '6754606', '13951879', 'book/cabinet/3823/9784122053823.jpg', 'www14',
+                            '省略の詩学 ―俳句のかたち', '外山滋比古'),
+                       rk('kobo', '835161ad24b040e09c9ad138ef263aa5', '17354202', 'rakutenkobo-ebooks/cabinet/7424/2000000217424.jpg', 'www14',
+                            '省略の詩学 ―俳句のかたち', '外山滋比古')),
+                    rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
+                        '俳句のルール', '井上泰至 編')
+                ]
+            },
+            yohaku_imagination: {
+                label: '想像の広がり',
+                items: [
+                    bk(rk('book', '17618033', '21051561', 'book/cabinet/2859/9784140162859_1_4.jpg', 'www14',
+                            'NHK俳句 添削でつかむ！俳句の極意', '高柳克弘'),
+                       rk('kobo', '4306daa3a3603dc08bbcd29c94debdab', '22820375', 'rakutenkobo-ebooks/cabinet/7143/2000013837143.jpg', 'www14',
+                            'NHK俳句 添削でつかむ！俳句の極意', '高柳克弘')),
+                    bk(rk('book', '6754606', '13951879', 'book/cabinet/3823/9784122053823.jpg', 'www14',
+                            '省略の詩学 ―俳句のかたち', '外山滋比古'),
+                       rk('kobo', '835161ad24b040e09c9ad138ef263aa5', '17354202', 'rakutenkobo-ebooks/cabinet/7424/2000000217424.jpg', 'www14',
+                            '省略の詩学 ―俳句のかたち', '外山滋比古'))
+                ]
+            }
+        },
+        // 川柳用の弱点タグ → 本の対応（タグは main.py の weakness_tags の固定語彙と一致させること）
+        senryu: {
+            satire_punch: {
+                label: '穿ちが弱い',
+                items: [
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史'),
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'))
+                ]
+            },
+            humor_lightness: {
+                label: 'おかしみ・笑いが足りない',
+                items: [
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修')),
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'))
+                ]
+            },
+            karumi_flow: {
+                label: '軽み・言い切りが弱い',
+                items: [
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男')),
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史')
+                ]
+            },
+            topic_current: {
+                label: '時事・世相の捉え方が弱い',
+                items: [
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史'),
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'))
+                ]
+            },
+            observation_everyday: {
+                label: '人事・あるあるの観察が浅い',
+                items: [
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修')),
+                    bk(rk('book', '17733649', '21148339', 'book/cabinet/3969/9784865283969_1_2.jpg', 'www19',
+                            '宇宙人のためのせんりゅう入門', '暮田真名'),
+                       rk('kobo', '0d11f4e7435f393eb114510671e8b372', '23022757', 'rakutenkobo-ebooks/cabinet/5314/2000014235314.jpg', 'www14',
+                            '宇宙人のためのせんりゅう入門', '暮田真名'))
+                ]
+            },
+            wording_choice: {
+                label: '言葉選び・句語の感度が弱い',
+                items: [
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男')),
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史')
+                ]
+            },
+            rhythm_form: {
+                label: '定型・リズムが崩れている',
+                items: [
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男')),
+                    rk('book', '16772968', '20383216', 'book/cabinet/9795/9784309029795_1_5.jpg', 'www14',
+                        'いちばんやさしい！楽しい！シルバー川柳入門（新装版）', '水野タケシ')
+                ]
+            },
+            structure_ochi: {
+                label: '構成・オチが弱い',
+                items: [
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史'),
+                    bk(rk('book', '17664446', '21091737', 'book/cabinet/8490/9784780428490_1_2.jpg', 'www14',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'),
+                       rk('kobo', '32aa6236b64b3933a2881b291a8c12db', '23061310', 'rakutenkobo-ebooks/cabinet/1689/2000014281689.jpg', 'www19',
+                            '川柳入門 表現のコツ50 新装改訂版', '杉山昌善 監修'))
+                ]
+            },
+            cliche_expression: {
+                label: '陳腐・紋切り型',
+                items: [
+                    bk(rk('book', '17733649', '21148339', 'book/cabinet/3969/9784865283969_1_2.jpg', 'www19',
+                            '宇宙人のためのせんりゅう入門', '暮田真名'),
+                       rk('kobo', '0d11f4e7435f393eb114510671e8b372', '23022757', 'rakutenkobo-ebooks/cabinet/5314/2000014235314.jpg', 'www14',
+                            '宇宙人のためのせんりゅう入門', '暮田真名')),
+                    rk('book', '16531385', '20190248', 'book/cabinet/0445/9784823710445.jpg', 'www19',
+                        '添削から学ぶ川柳上達法', '三上博史')
+                ]
+            },
+            over_explain: {
+                label: '説明過多・言い過ぎ',
+                items: [
+                    rk('book', '16772968', '20383216', 'book/cabinet/9795/9784309029795_1_5.jpg', 'www14',
+                        'いちばんやさしい！楽しい！シルバー川柳入門（新装版）', '水野タケシ'),
+                    bk(rk('book', '17118404', '20642629', 'book/cabinet/0181/9784752240181_1_76.jpg', 'www19',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'),
+                       rk('kobo', '2dc17bc9422d32f698af42a998400840', '22242114', 'rakutenkobo-ebooks/cabinet/7546/2000012817546.jpg', 'www14',
+                            '魔法の文芸ー川柳を学ぶ', '江畑哲男'))
+                ]
+            }
         }
     };
 
@@ -812,6 +1236,46 @@
             }
         }
     };
+    // 短詩形の形式（フォーム）→ 本の対応。extra.form に対応するプールがある時だけ、
+    // タグ本とは別に1冊追加する（形式名つきのキャプションで出す）。
+    // 専用書の無い形式（詩の散文詩・定型詩、俳句の無季、短歌の口語など）は登録しない
+    var FORM_BOOKS = {
+        poetry: {
+            free: {
+                label: '自由詩',
+                items: [
+                    rk('book', '1746460', '11328250', 'book/cabinet/7837/78372005.jpg', 'www19',
+                        '現代詩作マニュアル ―詩の森に踏み込むために', '野村喜和夫')
+                ]
+            }
+        },
+        haiku: {
+            jiyuritsu: {
+                label: '自由律',
+                items: [
+                    rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
+                        '俳句のルール', '井上泰至 編')
+                ]
+            },
+            hacho: {
+                label: '破調',
+                items: [
+                    rk('book', '14674720', '18378497', 'book/cabinet/8403/9784305708403.jpg', 'www19',
+                        '俳句のルール', '井上泰至 編')
+                ]
+            }
+        },
+        tanka: {
+            bungo: {
+                label: '文語短歌',
+                items: [
+                    rk('book', '16250736', '19953559', 'book/cabinet/0443/9784752210443_1_4.jpg', 'www19',
+                        '短歌文法入門 改訂新版', '日本短歌総研')
+                ]
+            }
+        }
+    };
+
     // 本を登録した項目だけを対象にする（本が空の項目が混ざっても、エラーにしない）
     function hasBooks(group) {
         return !!(group && group.items && group.items.length);
@@ -1055,6 +1519,46 @@
         return null;
     }
 
+    // 形式本の追加分 { label, caption, books } を返す（短詩形のみ）。
+    // extra.form に対応するプールが無い場合と、選ばれた本が既に表示中（タイトル一致）の場合は null
+    function formPick(kind, extra, picks) {
+        var group = (FORM_BOOKS[kind] || {})[extra && extra.form];
+        if (!hasBooks(group)) { return null; }
+        var books = pickFromItems(group.items, extra, []);
+        if (!books) { return null; }
+        var shownTitles = [];
+        (picks || []).forEach(function (p) {
+            p.books.forEach(function (b) {
+                pickTitles(b).forEach(function (t) { shownTitles.push(t); });
+            });
+        });
+        var alreadyShown = books.some(function (b) {
+            return pickTitles(b).some(function (t) { return shownTitles.indexOf(t) >= 0; });
+        });
+        if (alreadyShown) { return null; }
+        return { label: group.label, caption: group.label + 'を書くなら', books: books };
+    }
+
+    // 川柳の常備枠 { label, caption, books } を返す。BOOKS.senryu.general（はじめての五七五）を、
+    // 既に表示中の本と重ならない時だけ1冊追加する
+    function senryuBasePick(picks) {
+        var group = (BOOKS.senryu || {}).general;
+        if (!hasBooks(group)) { return null; }
+        var books = pickFromItems(group.items, {}, []);
+        if (!books) { return null; }
+        var shownTitles = [];
+        (picks || []).forEach(function (p) {
+            p.books.forEach(function (b) {
+                pickTitles(b).forEach(function (t) { shownTitles.push(t); });
+            });
+        });
+        var alreadyShown = books.some(function (b) {
+            return pickTitles(b).some(function (t) { return shownTitles.indexOf(t) >= 0; });
+        });
+        if (alreadyShown) { return null; }
+        return { label: group.label, caption: '川柳を書くなら', books: books };
+    }
+
     function el(tag, css, text) {
         var e = document.createElement(tag);
         if (css) { e.style.cssText = css; }
@@ -1097,7 +1601,8 @@
     }
 
     // container に、おすすめの本を描く。scores は analysis_scores
-    // extra = { weaknessTags, genre, flavors } は任意（genre / flavors は小説のみ）。
+    // extra = { weaknessTags, genre, flavors, form } は任意（genre / flavors は小説のみ、
+    // form は短詩形のみ。短歌は style の値を form として渡す）。
     // 有効な weaknessTags があればタグから1冊ずつ選ぶ。小説はマッチしたタグすべて
     // （冊数の上限なし）、短詩形は従来通り先頭2タグまで。
     // 小説で weaknessTags が空（有効なタグが無い）場合は「弱点なし」として、タグ方式・
@@ -1182,6 +1687,14 @@
                     var g = genrePick(extra, picks);
                     if (g) { picks.push(g); }
                 }
+                if (kind === 'poetry' || kind === 'haiku' || kind === 'tanka') {
+                    var f = formPick(kind, extra, picks);
+                    if (f) { picks.push(f); }
+                }
+                if (kind === 'senryu') {
+                    var sb = senryuBasePick(picks);
+                    if (sb) { picks.push(sb); }
+                }
             }
         }
         lastRender = { container: container, kind: kind, scores: scores, extra: extra, picks: picks, byTags: byTags, noWeakness: noWeakness };
@@ -1233,5 +1746,5 @@
         if (lastRender && lastRender.container === container) { lastRender = null; }
     }
 
-    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, genrePick: genrePick, genreAdvancedPick: genreAdvancedPick, pickFlavor: pickFlavor, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, setFormat: setFormat, getFormat: function () { return currentFormat; } };
+    window.BookRecommend = { render: render, clear: clear, weakest: weakest, BOOKS: BOOKS, TAGS: TAGS, GENRE_BOOKS: GENRE_BOOKS, FORM_BOOKS: FORM_BOOKS, genrePick: genrePick, genreAdvancedPick: genreAdvancedPick, formPick: formPick, senryuBasePick: senryuBasePick, pickFlavor: pickFlavor, tagPick: tagPick, validTags: validTags, bk: bk, rk: rk, setFormat: setFormat, getFormat: function () { return currentFormat; } };
 })();
