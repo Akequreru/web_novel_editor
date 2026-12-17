@@ -647,11 +647,7 @@
             },
             romance: {
                 label: '恋愛',
-                items: [
-                    bk(rk('book', '1698293', '11287618', 'book/cabinet/5927/59273224.jpg', 'www19',
-                            'ボーイズラブ小説の書き方 「萌え」の伝え方、教えます。', '小説花丸編集部', 'intro'),
-                       null)
-                ]
+                items: []
             },
             sf: {
                 label: 'SF',
@@ -659,11 +655,7 @@
                     bk(rk('book', '14782983', '18457741', 'book/cabinet/6845/9784152096845.jpg', 'www19',
                             'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編', 'advanced'),
                        rk('kobo', '187c4befee5337dc9650143d9ad90cd8', '16540633', 'rakutenkobo-ebooks/cabinet/4778/2000005284778.jpg', 'www14',
-                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編', 'advanced')),
-                    bk(rk('book', '18339063', '21700594', 'book/cabinet/0144/9784794980144_1_3.jpg', 'www19',
-                            'AI先生のSF小説教室', '樋口恭介'),
-                       rk('kobo', 'ad5624b35e5c30059106709360b1687d', '25379745', 'rakutenkobo-ebooks/cabinet/2164/2000018622164.jpg', 'www19',
-                            'AI先生のSF小説教室', '樋口恭介'))
+                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編', 'advanced'))
                 ]
             },
             historical: {
