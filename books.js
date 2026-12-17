@@ -23,6 +23,11 @@
 //   GENRE_BOOKS の本も BOOKS と同じ本の複製（rk() の引数は BOOKS 側と同一）。
 //   本が登録されているジャンルだけ、通常の表示に1冊追加する（重複する本は追加しない）。
 //   本が未登録のジャンルは items を空にしておく（カタログ拡大時にここへ足す）。
+//
+// 小説の本には、難易度の level（rk() の第8引数）を付けられる。
+//   その項目の点数が低い（3以下）時は入門（'intro'）、中程度（4〜6）の時は応用（'advanced'）の
+//   本を優先して出す。level を付けていない本は「中間」として、どちらの時でも候補に入る。
+//   ジャンル本の枠は level の対象外（従来通りランダム）。詩・短歌・俳句の本には付けない。
 (function () {
     'use strict';
 
@@ -37,7 +42,9 @@
     };
 
     // A8が発行したリンクと同じ形のURLを作る。itemId=商品ページの番号、mobileId=スマホ用ページの番号
-    function rk(kind, itemId, mobileId, thumb, pixelHost, title, author) {
+    // level（任意）: 'intro'＝入門・基礎、'advanced'＝実践・応用。省略した本は「中間」として扱い、
+    // どちらの点数の時でも候補に入る。小説の本だけに付け、選定の内部でのみ使う（表示はしない）
+    function rk(kind, itemId, mobileId, thumb, pixelHost, title, author, level) {
         var s = SHOPS[kind];
         var redirect = 'https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2F' + s.code +
             '%2Fa26100868163_4BEBOX_9N3QGI_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252F' +
@@ -49,7 +56,8 @@
             pixel: 'https://' + pixelHost + '.a8.net/0.gif?a8mat=' + A8MAT,
             title: title,
             author: author,
-            format: kind
+            format: kind,
+            level: level || null
         };
     }
 
@@ -157,9 +165,13 @@
                 label: '構成',
                 items: [
                     rk('book', '6810294', '14007088', 'book/cabinet/0564/9784845910564_1_8.jpg', 'www17',
-                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー'),
+                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー', 'intro'),
                     rk('kobo', 'de0ec4e365db319db777d4e64ee36057', '17630053', 'rakutenkobo-ebooks/cabinet/6960/2000006656960.jpg', 'www17',
-                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド')
+                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド', 'intro'),
+                    bk(rk('book', '15728150', '19422308', 'book/cabinet/7204/9784845917204_1_3.jpg', 'www19',
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）', 'advanced'),
+                       rk('kobo', 'edc0fe3ffa993fd4aec0eb12332697e5', '18286369', 'rakutenkobo-ebooks/cabinet/1508/2000007381508.jpg', 'www19',
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）', 'advanced'))
                 ]
             },
             character: {
@@ -169,37 +181,44 @@
                         'キャラクターからつくる物語創作再入門【電子書籍】', 'K.M.ワイランド'),
                     [   // 配列にした本は、セットとして、必ず一緒に表示する
                         rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
-                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン', 'intro'),
                         rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
-                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
-                    ]
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン', 'intro')
+                    ],
+                    bk(rk('book', '17275876', '20763353', 'book/cabinet/1287/9784845921287_1_6.jpg', 'www19',
+                            'キャラクター 登場人物の本質と創作の技法', 'ロバート・マッキー（越前敏弥訳）', 'advanced'),
+                       null)
                 ]
             },
             writing: {
                 label: '文章',
                 items: [
                     rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www13',
-                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン'),
+                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン', 'intro'),
                     rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
-                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン', 'advanced')
                 ]
             },
             originality: {
                 label: '独創性',
                 items: [
                     rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
-                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ'),
+                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ', 'intro'),
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
-                        '物語を作る人のための 世界観設定ノート', '榎本秋')
+                        '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
+                    bk(rk('book', '15018558', '18638422', 'book/cabinet/1364/9784121801364.jpg', 'www14',
+                            '発想法 改版', '川喜田二郎', 'advanced'),
+                       rk('kobo', 'cd48694c8ace3f10b28edda0db262924', '18141517', 'rakutenkobo-ebooks/cabinet/6255/2000007226255.jpg', 'www19',
+                            '発想法 改版', '川喜田二郎', 'advanced'))
                 ]
             },
             logic: {
                 label: 'ロジック',
                 items: [
                     rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
-                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー'),
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー', 'advanced'),
                     rk('book', '13396967', '17613460', 'book/cabinet/4012/9784344424012_1_3.jpg', 'www13',
-                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
+                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会', 'intro')
                 ]
             }
         },
@@ -256,54 +275,82 @@
                 label: 'プロット',
                 items: [
                     rk('book', '6810294', '14007088', 'book/cabinet/0564/9784845910564_1_8.jpg', 'www17',
-                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー'),
+                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー', 'intro'),
                     rk('kobo', 'de0ec4e365db319db777d4e64ee36057', '17630053', 'rakutenkobo-ebooks/cabinet/6960/2000006656960.jpg', 'www17',
-                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド'),
+                        'ストラクチャーから書く小説再入門【電子書籍】', 'K.M.ワイランド', 'intro'),
                     bk(rk('book', '15728150', '19422308', 'book/cabinet/7204/9784845917204_1_3.jpg', 'www19',
-                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'),
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）', 'advanced'),
                        rk('kobo', 'edc0fe3ffa993fd4aec0eb12332697e5', '18286369', 'rakutenkobo-ebooks/cabinet/1508/2000007381508.jpg', 'www19',
-                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'))
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）', 'advanced')),
+                    bk(rk('book', '12404817', '16538296', 'book/cabinet/3107/9784845913107.jpg', 'www19',
+                            'アウトラインから書く小説再入門', 'K.M.ワイランド', 'intro'),
+                       rk('kobo', 'ddba723030d8396fb1f637d038078326', '17630062', 'rakutenkobo-ebooks/cabinet/6471/2000006656471.jpg', 'www19',
+                            'アウトラインから書く小説再入門', 'K.M.ワイランド', 'intro'))
                 ]
             },
             structure_pacing: {
                 label: 'テンポ・場面転換',
                 items: [
                     rk('book', '6810294', '14007088', 'book/cabinet/0564/9784845910564_1_8.jpg', 'www17',
-                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー')
+                        'SAVE THE CATの法則 本当に売れる脚本術', 'ブレイク・スナイダー', 'intro'),
+                    bk(rk('book', '18298540', '21667273', 'book/cabinet/2192/9784534062192_1_2.jpg', 'www14',
+                            'シナリオ・センター式 物語のみがき方', '新井一樹'),
+                       rk('kobo', '7ef23248e38d30d19a37160a4f8ecf87', '25513620', 'rakutenkobo-ebooks/cabinet/2401/2000018852401.jpg', 'www19',
+                            'シナリオ・センター式 物語のみがき方', '新井一樹'))
                 ]
             },
             structure_world: {
                 label: '世界観の出し方',
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
-                        '物語を作る人のための 世界観設定ノート', '榎本秋')
+                        '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
+                    bk(rk('book', '16461283', '20133397', 'book/cabinet/9784/9784299009784.jpg', 'www19',
+                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'),
+                       rk('kobo', '961d0665e1193265b546b308356017ab', '19500539', 'rakutenkobo-ebooks/cabinet/5375/2000008905375.jpg', 'www19',
+                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'))
                 ]
             },
             structure_ending: {
                 label: 'オチ・伏線回収',
                 items: [
                     rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
-                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー')
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー', 'advanced'),
+                    bk(rk('book', '12404817', '16538296', 'book/cabinet/3107/9784845913107.jpg', 'www19',
+                            'アウトラインから書く小説再入門', 'K.M.ワイランド', 'intro'),
+                       rk('kobo', 'ddba723030d8396fb1f637d038078326', '17630062', 'rakutenkobo-ebooks/cabinet/6471/2000006656471.jpg', 'www19',
+                            'アウトラインから書く小説再入門', 'K.M.ワイランド', 'intro')),
+                    bk(rk('book', '18506771', '21850869', 'book/cabinet/3682/9784537223682_1_3.jpg', 'www19',
+                            'ミステリが最強の文芸である “世界でいちばん”のトリック技法', '杉井光', 'advanced'),
+                       rk('kobo', 'ac3c061e03823d1189e31f47d58bd9ac', '25892411', 'rakutenkobo-ebooks/cabinet/0814/2000019550814.jpg', 'www14',
+                            'ミステリが最強の文芸である “世界でいちばん”のトリック技法', '杉井光', 'advanced'))
                 ]
             },
             character_motivation: {
                 label: '動機づくり',
                 items: [
                     rk('kobo', '6abb9f980643342385688dd644d625e9', '19307291', 'rakutenkobo-ebooks/cabinet/2934/2000008672934.jpg', 'www13',
-                        'キャラクターからつくる物語創作再入門【電子書籍】', 'K.M.ワイランド')
+                        'キャラクターからつくる物語創作再入門【電子書籍】', 'K.M.ワイランド'),
+                    bk(rk('book', '14426279', '18173682', 'book/cabinet/6085/9784845916085_1_8.jpg', 'www19',
+                            '脳が読みたくなるストーリーの書き方', 'リサ・クロン（府川由美恵訳）', 'advanced'),
+                       rk('kobo', 'a468d14cb135363785c40bc84948a01e', '18375318', 'rakutenkobo-ebooks/cabinet/9903/2000007509903.jpg', 'www14',
+                            '脳が読みたくなるストーリーの書き方', 'リサ・クロン（府川由美恵訳）', 'advanced'))
                 ]
             },
             character_emotion: {
                 label: '感情表現',
                 items: [
                     rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www13',
-                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン'),
+                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン', 'intro'),
                     [   // 配列にした本は、セットとして、必ず一緒に表示する
                         rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
-                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン', 'intro'),
                         rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
-                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
-                    ]
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン', 'intro')
+                    ],
+                    bk(rk('book', '13858417', '17874899', 'book/cabinet/5828/9784845915828_1_8.jpg', 'www19',
+                            '「感情」から書く脚本術', 'カール・イグレシアス（島内哲朗訳）', 'advanced'),
+                       rk('kobo', '10f02e4ba3e8383faf1685c6935c7ef5', '17630064', 'rakutenkobo-ebooks/cabinet/6467/2000006656467.jpg', 'www19',
+                            '「感情」から書く脚本術', 'カール・イグレシアス（島内哲朗訳）', 'advanced'))
                 ]
             },
             character_dialogue: {
@@ -311,14 +358,14 @@
                 items: [
                     [   // 配列にした本は、セットとして、必ず一緒に表示する
                         rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
-                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン', 'intro'),
                         rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
-                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン', 'intro')
                     ],
                     bk(rk('book', '15179848', '18826790', 'book/cabinet/6290/9784845916290_1_6.jpg', 'www19',
-                            'ダイアローグ 小説・演劇・映画・テレビドラマで効果的な会話を生みだす方法', 'ロバート・マッキー（越前敏弥訳）'),
+                            'ダイアローグ 小説・演劇・映画・テレビドラマで効果的な会話を生みだす方法', 'ロバート・マッキー（越前敏弥訳）', 'advanced'),
                        rk('kobo', '018462bd681e3fed951f758c31090db9', '18567287', 'rakutenkobo-ebooks/cabinet/0809/2000007740809.jpg', 'www14',
-                            'ダイアローグ 小説・演劇・映画・テレビドラマで効果的な会話を生みだす方法', 'ロバート・マッキー（越前敏弥訳）'))
+                            'ダイアローグ 小説・演劇・映画・テレビドラマで効果的な会話を生みだす方法', 'ロバート・マッキー（越前敏弥訳）', 'advanced'))
                 ]
             },
             character_relationship: {
@@ -328,82 +375,109 @@
                         'キャラクターからつくる物語創作再入門【電子書籍】', 'K.M.ワイランド'),
                     [   // 配列にした本は、セットとして、必ず一緒に表示する
                         rk('book', '14297902', '18072149', 'book/cabinet/6016/9784845916016_1_12.jpg', 'www17',
-                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン'),
+                            '性格類語辞典 ポジティブ編', 'アンジェラ・アッカーマン', 'intro'),
                         rk('book', '14297903', '18072150', 'book/cabinet/6023/9784845916023_1_12.jpg', 'www13',
-                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン')
-                    ]
+                            '性格類語辞典 ネガティブ編', 'アンジェラ・アッカーマン', 'intro')
+                    ],
+                    bk(rk('book', '17275876', '20763353', 'book/cabinet/1287/9784845921287_1_6.jpg', 'www19',
+                            'キャラクター 登場人物の本質と創作の技法', 'ロバート・マッキー（越前敏弥訳）', 'advanced'),
+                       null)
                 ]
             },
             writing_description: {
                 label: '描写',
                 items: [
                     rk('book', '16264018', '19964561', 'book/cabinet/9222/9784845919222_1_13.jpg', 'www13',
-                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン'),
+                        '感情類語辞典［増補改訂版］', 'アンジェラ・アッカーマン', 'intro'),
                     rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
-                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン'),
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン', 'advanced'),
                     bk(rk('book', '14905498', '18574627', 'book/cabinet/6238/9784845916238_1_13.jpg', 'www19',
-                            '場面設定類語辞典', 'アンジェラ・アッカーマン、ベッカ・パグリッシ'),
+                            '場面設定類語辞典', 'アンジェラ・アッカーマン、ベッカ・パグリッシ', 'intro'),
                        rk('kobo', '9260816c00fc30a1971fe966cfc83333', '17629938', 'rakutenkobo-ebooks/cabinet/6745/2000006656745.jpg', 'www14',
-                            '場面設定類語辞典', 'アンジェラ・アッカーマン、ベッカ・パグリッシ')),
+                            '場面設定類語辞典', 'アンジェラ・アッカーマン、ベッカ・パグリッシ', 'intro')),
                     bk(rk('book', '17469618', '20927804', 'book/cabinet/1169/9784537221169_1_9.jpg', 'www14',
-                            'プロの小説家が教える クリエイターのための語彙力図鑑', '秀島迅'),
+                            'プロの小説家が教える クリエイターのための語彙力図鑑', '秀島迅', 'intro'),
                        rk('kobo', '2ea2675d536e3bdeaad5d773684a1b07', '22197261', 'rakutenkobo-ebooks/cabinet/3757/2000012753757.jpg', 'www19',
-                            'プロの小説家が教える クリエイターのための語彙力図鑑', '秀島迅'))
+                            'プロの小説家が教える クリエイターのための語彙力図鑑', '秀島迅', 'intro'))
                 ]
             },
             writing_style: {
                 label: '文体・リズム',
                 items: [
                     rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
-                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン', 'advanced'),
+                    bk(rk('book', '18413539', '21773360', 'book/cabinet/1624/9784801401624_1_37.jpg', 'www19',
+                            '文体のひみつ なぜあの人の文章はつい読んでしまうのか？', '三宅香帆', 'intro'),
+                       rk('kobo', '557d607d21323d488a2152ea009b3fa7', '25698715', 'rakutenkobo-ebooks/cabinet/1255/2000019291255.jpg', 'www14',
+                            '文体のひみつ なぜあの人の文章はつい読んでしまうのか？', '三宅香帆', 'intro'))
                 ]
             },
             writing_pov: {
                 label: '視点',
                 items: [
                     rk('book', '16800747', '20402676', 'book/cabinet/0334/9784845920334_1_15.jpg', 'www17',
-                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン')
+                        '文体の舵をとれ ル＝グウィンの小説教室', 'アーシュラ・K・ル＝グウィン', 'advanced'),
+                    bk(rk('book', '18485830', '21832584', 'book/cabinet/6367/9784847076367_1_5.jpg', 'www14',
+                            '1冊目に読みたい小説の書き方の教科書', '額賀澪', 'intro'),
+                       rk('kobo', 'fc4484b4bf4b343199f8fa50d76e3508', '26099990', 'rakutenkobo-ebooks/cabinet/3909/2000019913909.jpg', 'www14',
+                            '1冊目に読みたい小説の書き方の教科書', '額賀澪', 'intro'))
                 ]
             },
             originality_setting: {
                 label: '設定の新規性',
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
-                        '物語を作る人のための 世界観設定ノート', '榎本秋'),
+                        '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
                     rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
-                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ')
+                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ', 'intro'),
+                    bk(rk('book', '15018558', '18638422', 'book/cabinet/1364/9784121801364.jpg', 'www14',
+                            '発想法 改版', '川喜田二郎', 'advanced'),
+                       rk('kobo', 'cd48694c8ace3f10b28edda0db262924', '18141517', 'rakutenkobo-ebooks/cabinet/6255/2000007226255.jpg', 'www19',
+                            '発想法 改版', '川喜田二郎', 'advanced'))
                 ]
             },
             originality_theme: {
                 label: 'テーマ',
                 items: [
                     rk('book', '12445704', '16579142', 'book/cabinet/3959/9784048913959.jpg', 'www13',
-                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ')
+                        '物語の法則 強い物語とキャラを作れるハリウッド式創作術', 'クリストファー・ボグラー＆デイビッド・マッケナ', 'intro'),
+                    bk(rk('book', '16980182', '20537367', 'book/cabinet/1119/9784845921119_1_6.jpg', 'www19',
+                            'テーマからつくる物語創作再入門', 'K.M.ワイランド'),
+                       rk('kobo', '42b996c9e02d31cda9c3474676622305', '21247316', 'rakutenkobo-ebooks/cabinet/6063/2000011266063.jpg', 'www19',
+                            'テーマからつくる物語創作再入門', 'K.M.ワイランド'))
                 ]
             },
             logic_consistency: {
                 label: '設定の整合性',
                 items: [
                     rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
-                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー')
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー', 'advanced')
                 ]
             },
             logic_causality: {
                 label: '因果関係',
                 items: [
                     rk('kobo', 'fea35a81727e3c84a1a9b55db7cc29d6', '18375334', 'rakutenkobo-ebooks/cabinet/9908/2000007509908.jpg', 'www13',
-                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー'),
+                        'ストーリーの解剖学【電子書籍】', 'ジョン・トゥルービー', 'advanced'),
                     bk(rk('book', '15728150', '19422308', 'book/cabinet/7204/9784845917204_1_3.jpg', 'www19',
-                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'),
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）', 'advanced'),
                        rk('kobo', 'edc0fe3ffa993fd4aec0eb12332697e5', '18286369', 'rakutenkobo-ebooks/cabinet/1508/2000007381508.jpg', 'www19',
-                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）'))
+                            'ストーリー ロバート・マッキーが教える物語の基本と原則', 'ロバート・マッキー（越前敏弥訳）', 'advanced')),
+                    bk(rk('book', '17313678', '20795791', 'book/cabinet/5426/9784422215426_1_8.jpg', 'www19',
+                            '物語のつむぎ方入門 〈プロット〉をおもしろくする25の方法', 'エイミー・ジョーンズ（駒田曜訳）', 'intro'),
+                       rk('kobo', '01b4a58dbcf23047814f11be0ba604eb', '21855044', 'rakutenkobo-ebooks/cabinet/7223/2000012297223.jpg', 'www19',
+                            '物語のつむぎ方入門 〈プロット〉をおもしろくする25の方法', 'エイミー・ジョーンズ（駒田曜訳）', 'intro'))
                 ]
             },
             logic_mystery: {
                 label: 'ミステリーの仕掛け',
                 items: [
                     rk('book', '13396967', '17613460', 'book/cabinet/4012/9784344424012_1_3.jpg', 'www13',
-                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会')
+                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会', 'intro'),
+                    bk(rk('book', '17719619', '21137265', 'book/cabinet/4699/9784122074699_1_2.jpg', 'www19',
+                            '推理小説作法 増補新版', '土屋隆夫'),
+                       rk('kobo', '0dee5412ab3e30a8bfbe0a26f6c81ff0', '23088478', 'rakutenkobo-ebooks/cabinet/3759/2000014313759.jpg', 'www14',
+                            '推理小説作法 増補新版', '土屋隆夫'))
                 ]
             }
         },
@@ -546,28 +620,36 @@
                 label: 'ミステリー',
                 items: [
                     rk('book', '13396967', '17613460', 'book/cabinet/4012/9784344424012_1_3.jpg', 'www13',
-                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会'),
+                        'ミステリーの書き方（幻冬舎文庫）', '日本推理作家協会', 'intro'),
                     bk(rk('book', '16527473', '20188545', 'book/cabinet/8891/9784106108891.jpg', 'www14',
-                            '書きたい人のためのミステリ入門', '新井久幸'),
+                            '書きたい人のためのミステリ入門', '新井久幸', 'intro'),
                        rk('kobo', '6e3e82d59d803aa4af1382a84a52299e', '19700650', 'rakutenkobo-ebooks/cabinet/2753/2000009202753.jpg', 'www19',
-                            '書きたい人のためのミステリ入門', '新井久幸'))
+                            '書きたい人のためのミステリ入門', '新井久幸', 'intro')),
+                    bk(rk('book', '17719619', '21137265', 'book/cabinet/4699/9784122074699_1_2.jpg', 'www19',
+                            '推理小説作法 増補新版', '土屋隆夫'),
+                       rk('kobo', '0dee5412ab3e30a8bfbe0a26f6c81ff0', '23088478', 'rakutenkobo-ebooks/cabinet/3759/2000014313759.jpg', 'www14',
+                            '推理小説作法 増補新版', '土屋隆夫'))
                 ]
             },
             fantasy: {
                 label: 'ファンタジー',
                 items: [
                     rk('book', '16715128', '20339685', 'book/cabinet/3651/9784756253651_1_3.jpg', 'www13',
-                        '物語を作る人のための 世界観設定ノート', '榎本秋'),
+                        '物語を作る人のための 世界観設定ノート', '榎本秋', 'intro'),
                     bk(rk('book', '6877975', '14084584', 'book/cabinet/8660/9784775308660.jpg', 'www19',
-                            '幻想レシピ ファンタジー世界のつくり方', '榎本秋'),
-                       null)
+                            '幻想レシピ ファンタジー世界のつくり方', '榎本秋', 'intro'),
+                       null),
+                    bk(rk('book', '16461283', '20133397', 'book/cabinet/9784/9784299009784.jpg', 'www19',
+                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'),
+                       rk('kobo', '961d0665e1193265b546b308356017ab', '19500539', 'rakutenkobo-ebooks/cabinet/5375/2000008905375.jpg', 'www19',
+                            'クリエイターのためのファンタジー世界構築教典', '宮永忠将'))
                 ]
             },
             romance: {
                 label: '恋愛',
                 items: [
                     bk(rk('book', '1698293', '11287618', 'book/cabinet/5927/59273224.jpg', 'www19',
-                            'ボーイズラブ小説の書き方 「萌え」の伝え方、教えます。', '小説花丸編集部'),
+                            'ボーイズラブ小説の書き方 「萌え」の伝え方、教えます。', '小説花丸編集部', 'intro'),
                        null)
                 ]
             },
@@ -575,9 +657,13 @@
                 label: 'SF',
                 items: [
                     bk(rk('book', '14782983', '18457741', 'book/cabinet/6845/9784152096845.jpg', 'www19',
-                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編'),
+                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編', 'advanced'),
                        rk('kobo', '187c4befee5337dc9650143d9ad90cd8', '16540633', 'rakutenkobo-ebooks/cabinet/4778/2000005284778.jpg', 'www14',
-                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編'))
+                            'SFの書き方 「ゲンロン大森望SF創作講座」全記録', '大森望編', 'advanced')),
+                    bk(rk('book', '18339063', '21700594', 'book/cabinet/0144/9784794980144_1_3.jpg', 'www19',
+                            'AI先生のSF小説教室', '樋口恭介'),
+                       rk('kobo', 'ad5624b35e5c30059106709360b1687d', '25379745', 'rakutenkobo-ebooks/cabinet/2164/2000018622164.jpg', 'www19',
+                            'AI先生のSF小説教室', '樋口恭介'))
                 ]
             },
             historical: {
@@ -585,16 +671,20 @@
                 items: [
                     bk(rk('book', '6405034', '13594053', 'book/cabinet/5265/9784844135265.jpg', 'www19',
                             '時代小説を書く', '若桜木虔ほか'),
-                       null)
+                       null),
+                    bk(rk('book', '17098235', '20626201', 'book/cabinet/3571/9784166613571_1_6.jpg', 'www14',
+                            '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro'),
+                       rk('kobo', 'a719bb5a9ea834fcbd0ccded34df2480', '21081153', 'rakutenkobo-ebooks/cabinet/0113/2000011050113.jpg', 'www19',
+                            '人生を豊かにする 歴史・時代小説教室', '安部龍太郎・門井慶喜・畠中恵', 'intro'))
                 ]
             },
             horror: {
                 label: 'ホラー',
                 items: [
                     bk(rk('book', '12704254', '16865466', 'book/cabinet/4898/9784309274898.jpg', 'www14',
-                            '恐怖の作法 ホラー映画の技術', '小中千昭'),
+                            '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced'),
                        rk('kobo', 'db1913186a4c34abb167ed981251c3a0', '16383252', 'rakutenkobo-ebooks/cabinet/2776/2000005102776.jpg', 'www14',
-                            '恐怖の作法 ホラー映画の技術', '小中千昭'))
+                            '恐怖の作法 ホラー映画の技術', '小中千昭', 'advanced'))
                 ]
             },
             contemporary: {
@@ -661,12 +751,56 @@
         return !!(tags && tags.indexOf('logic_mystery') >= 0);
     }
 
-    // items から1つ（セットはセットのまま）ランダムに選ぶ。ミステリー本は許可時のみ候補に入れる
-    function pickFromItems(items, extra, tags) {
+    // 候補1件（単体の本・bkペア・セット配列）の level を返す。付けていない本は null（中間）
+    function pickLevel(pick) {
+        if (!pick) { return null; }
+        if (Array.isArray(pick)) {
+            // セットは、構成する本の level が揃っている時だけ、その level とみなす
+            var lv = null;
+            for (var i = 0; i < pick.length; i++) {
+                var l = pickLevel(pick[i]);
+                if (l) {
+                    if (lv && lv !== l) { return null; }
+                    lv = l;
+                }
+            }
+            return lv;
+        }
+        if (isPair(pick)) {
+            return (pick.paper && pick.paper.level) || (pick.ebook && pick.ebook.level) || null;
+        }
+        return pick.level || null;
+    }
+
+    // 項目スコア（10点満点）から希望レベルを決める。3以下→入門、4〜6→応用、
+    // 7以上とスコア不明の時は希望なし（null）
+    function desiredLevel(score) {
+        var s = Number(score);
+        if (isNaN(s)) { return null; }
+        if (s <= 3) { return 'intro'; }
+        if (s <= 6) { return 'advanced'; }
+        return null;
+    }
+
+    // items から1つ（セットはセットのまま）ランダムに選ぶ。ミステリー本は許可時のみ候補に入れる。
+    // score が渡され、希望レベルが決まる場合は、希望に合う本→中間の本→反対レベルの本の
+    // 順で候補を絞る（上の段が空なら次の段から選ぶので、本は必ず1冊は出る）
+    function pickFromItems(items, extra, tags, score) {
         var pool = (items || []).filter(function (pick) {
             return !isMysteryPick(pick) || mysteryAllowed(extra, tags);
         });
         if (!pool.length) { return null; }
+        var want = desiredLevel(score);
+        if (want) {
+            var tiers = [
+                pool.filter(function (p) { return pickLevel(p) === want; }),
+                pool.filter(function (p) { return !pickLevel(p); }),
+                pool.filter(function (p) { var l = pickLevel(p); return !!l && l !== want; })
+            ];
+            for (var t = 0; t < tiers.length; t++) {
+                if (tiers[t].length) { pool = tiers[t]; break; }
+            }
+        }
         var pick = pool[Math.floor(Math.random() * pool.length)];
         return Array.isArray(pick) ? pick : [pick];
     }
@@ -689,16 +823,18 @@
 
     // 1つのタグについて { tag, label, books } を返す。タグ対応に本が無ければ親項目の BOOKS から選ぶ
     // kind を省略した場合は 'novel'（従来の呼び出しとの互換のため）
-    function tagPick(tag, extra, tags, kind) {
+    // scores が渡された場合、レベル分けはタグの親項目（タグ名の _ より前）のスコアで判断する
+    function tagPick(tag, extra, tags, kind, scores) {
         kind = kind || 'novel';
+        var parentScore = scores ? scores[tag.split('_')[0]] : undefined;
         var group = (TAGS[kind] || {})[tag];
         if (hasBooks(group)) {
-            var books = pickFromItems(group.items, extra, tags);
+            var books = pickFromItems(group.items, extra, tags, parentScore);
             if (books) { return { tag: tag, label: group.label, books: books }; }
         }
         var parentGroup = (BOOKS[kind] || {})[tag.split('_')[0]];
         if (hasBooks(parentGroup)) {
-            var fallback = pickFromItems(parentGroup.items, extra, tags);
+            var fallback = pickFromItems(parentGroup.items, extra, tags, parentScore);
             if (fallback) { return { tag: tag, label: parentGroup.label, books: fallback }; }
         }
         return null;
@@ -815,7 +951,7 @@
             if (tags.length) {
                 byTags = true;
                 tags.slice(0, 2).forEach(function (tag) {
-                    var p = tagPick(tag, extra, tags, kind);
+                    var p = tagPick(tag, extra, tags, kind, scores);
                     if (p) { picks.push(p); }
                 });
             }
@@ -823,7 +959,7 @@
                 byTags = false;
                 weakest(kind, scores, 2).forEach(function (key) {
                     var group = BOOKS[kind][key];
-                    var books = pickFromItems(group.items, extra, tags);
+                    var books = pickFromItems(group.items, extra, tags, scores ? scores[key] : undefined);
                     if (books) { picks.push({ label: group.label, books: books }); }
                 });
             }
