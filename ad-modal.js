@@ -83,17 +83,7 @@
         statusEl = root.querySelector('.admx-status');
         actionBtn = root.querySelector('.admx-action');
         root.querySelector('.admx-close').addEventListener('click', close);
-        actionBtn.addEventListener('click', function () {
-            var wasFinished = finished;
-            close();
-            // 結果が出たあとに閉じた場合は、結果が見える位置までスクロールする
-            if (wasFinished) {
-                var result = document.getElementById('result');
-                if (result && typeof result.scrollIntoView === 'function') {
-                    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }
-        });
+        actionBtn.addEventListener('click', close);
     }
 
     function setStatus(text, btnText) {
@@ -125,9 +115,18 @@
 
     function close() {
         if (!root) return;
+        var wasOpen = isOpen;
         root.classList.remove('admx-open');
         document.documentElement.classList.remove('admx-lock');
         isOpen = false;
+        // 分析が終わった状態で閉じたら、閉じ方（×／下部ボタン／Esc）によらず
+        // 結果の頭までスクロールする。分析中やエラー終了時はスクロールしない
+        if (wasOpen && finished) {
+            var result = document.getElementById('result');
+            if (result && typeof result.scrollIntoView === 'function') {
+                result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
     }
 
     // --- ページ側の進行に合わせるフック ---
