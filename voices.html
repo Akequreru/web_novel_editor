@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='18' fill='%232c3e50'/><path d='M50,25 L72,55 L62,55 L62,75 L38,75 L38,55 L28,55 Z' fill='%23ffffff'/><line x1='50' y1='32' x2='50' y2='52' stroke='%232c3e50' stroke-width='3' stroke-linecap='round'/><circle cx='50' cy='55' r='3.5' fill='%232c3e50'/><circle cx='50' cy='22' r='5' fill='%233498db'/><circle cx='75' cy='45' r='4' fill='%233498db'/><circle cx='25' cy='45' r='4' fill='%233498db'/><line x1='50' y1='22' x2='50' y2='25' stroke='%233498db' stroke-width='2'/><line x1='72' y1='48' x2='75' y2='45' stroke='%233498db' stroke-width='2'/><line x1='28' y1='48' x2='25' y2='45' stroke='%233498db' stroke-width='2'/></svg>">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>使った人の声 | AI文芸チェッカーズ</title>
+    <meta name="description" content="AI文芸チェッカーズの各ツールを使ってくださった方々の感想と、感想の投稿フォームです。">
+    <meta property="og:title" content="使った人の声 | AI文芸チェッカーズ">
+    <meta property="og:description" content="実際に使ってくださった方々の感想を掲載しています。あなたの感想もお聞かせください。">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./design.css?v=1">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DGFSC9SSPG"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-DGFSC9SSPG');
+    </script>
+</head>
+
+<body class="page-top">
+    <div class="container">
+        <p><a href="./index.html">← 総合トップへ戻る</a></p>
+
+        <div class="site-logo-text">
+            <h1 class="main-title">使った人の声</h1>
+            <p class="sub-tagline">実際に使ってくださった方々の感想です</p>
+        </div>
+
+        <section class="service-description">
+            <p class="lead-text">
+                AI文芸チェッカーズの各ツールを使ってくださった方々から寄せられた感想を掲載しています。
+                あなたも使ってみた感想を、ぜひ下のフォームからお聞かせください。
+            </p>
+        </section>
+
+        <div class="role-section editor-role">
+            <h3>感想一覧</h3>
+            <p>
+                <label for="voices-filter">ツールで絞り込む：</label>
+                <select id="voices-filter"></select>
+            </p>
+            <div id="voices-list"></div>
+        </div>
+
+        <div class="role-section">
+            <h3>感想を送る</h3>
+            <p>投稿ありがとうございます。公開を選んだ感想は、運営の確認後に掲載されます。「運営だけに送る」を選んだ感想はサイトには掲載されません。</p>
+            <div id="voices-form"></div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>© 2026 AI文芸チェッカー (ainovelchecker.com)</p>
+            <div class="footer-links">
+                <a href="https://forms.gle/KT9CneuF4Z4AGE18A" target="_blank">お問い合わせ</a>
+                <a href="./privacy.html">プライバシーポリシー</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./voices.js?v=1"></script>
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var initialTool = params.get('tool');
+            if (!initialTool || !window.VoicesWidget.TOOL_LABELS[initialTool]) initialTool = '';
+
+            // 絞り込みセレクト（先頭は「すべて」）
+            var filter = document.getElementById('voices-filter');
+            var allOpt = document.createElement('option');
+            allOpt.value = '';
+            allOpt.textContent = 'すべて';
+            filter.appendChild(allOpt);
+            Object.keys(window.VoicesWidget.TOOL_LABELS).forEach(function (key) {
+                var opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = window.VoicesWidget.TOOL_LABELS[key];
+                filter.appendChild(opt);
+            });
+            filter.value = initialTool;
+
+            // 一覧（最大50件、サーバ側で絞り込む）
+            var listBox = document.getElementById('voices-list');
+            function loadList() {
+                listBox.innerHTML = '<p>読み込み中…</p>';
+                window.VoicesWidget.fetchVoices(filter.value || null, 50).then(function (voices) {
+                    listBox.innerHTML = '';
+                    if (!voices.length) {
+                        listBox.innerHTML = '<p>まだ感想がありません。最初の感想をぜひ聞かせてください。</p>';
+                        return;
+                    }
+                    voices.forEach(function (v) {
+                        listBox.appendChild(window.VoicesWidget.createCard(v));
+                    });
+                }).catch(function () {
+                    listBox.innerHTML = '<p>感想を読み込めませんでした。</p>';
+                });
+            }
+            filter.addEventListener('change', loadList);
+            loadList();
+
+            // 投稿フォーム（ツール選択式。?tool= があれば初期選択に反映）
+            window.VoicesWidget.renderForm(
+                document.getElementById('voices-form'),
+                initialTool || null,
+                { selectableTool: true }
+            );
+        })();
+    </script>
+</body>
+
+</html>

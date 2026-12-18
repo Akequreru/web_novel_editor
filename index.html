@@ -169,6 +169,12 @@
             </div>
         </div>
 
+        <div class="role-section">
+            <h3>使った人の声</h3>
+            <p>実際に各ツールを使ってくださった方々の感想です。あなたの感想もお聞かせください。</p>
+            <div id="top-voices"></div>
+        </div>
+
         <!-- 広告②（PCのみ）：トップ下部 -->
         <div id="ad-slot-2" class="ad-slot"></div>
 
@@ -194,6 +200,13 @@
     <!-- 広告③のスマホ用（画面下固定）。スマホ幅のときだけ読み込む -->
     <div id="ad-slot-sp" class="ad-sp"></div>
 
+    <script src="./voices.js?v=1"></script>
+    <script>
+        // トップページの「使った人の声」：全ツールの最新3件を抜粋表示
+        if (window.VoicesWidget) {
+            window.VoicesWidget.render(document.getElementById('top-voices'), null, { limit: 3 });
+        }
+    </script>
     <script src="./affiliate.js?v=1"></script>
     <script>
     // i-mobile 広告：端末の種類（スマホ・タブレット／パソコン）で出し分ける。

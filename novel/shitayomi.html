@@ -229,6 +229,9 @@
             </div>
         </div>
 
+        <!-- 使った人の声：結果の直下に配置（画像保存の対象外）。中身は voices.js が描画 -->
+        <section class="editor-section voices-section" id="voices-section"></section>
+
         <!-- 広告②（PCのみ）：サンプルの下（解析後は結果の下）。画像保存に写らないよう、結果の外に配置 -->
         <div id="ad-slot-2" class="ad-slot"></div>
 
@@ -431,6 +434,12 @@
             <img id="full-img" src="" alt="拡大画像">
         </div>
     </div>
+    <script src="../voices.js?v=1"></script>
+    <script>
+        if (window.VoicesWidget) {
+            window.VoicesWidget.renderSection(document.getElementById('voices-section'), 'novel');
+        }
+    </script>
 </body>
 
 </html>
