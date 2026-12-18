@@ -1,0 +1,98 @@
+/* 分析待ち広告モーダル（全下読みツール共通） ad-modal.js とセットで使う */
+.admx {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100000; /* 画面下固定のSP広告（99998）より前面に出す */
+}
+
+.admx.admx-open {
+    display: block;
+}
+
+.admx-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.admx-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 340px;
+    max-width: 92vw;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px 16px 16px;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.admx-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.06);
+    color: #333;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.admx-status {
+    margin: 4px 0 12px;
+    font-size: 0.95rem;
+    color: #444;
+}
+
+.admx-unit {
+    margin: 0 auto 14px;
+}
+
+.admx-label {
+    display: inline-block;
+    font-size: 11px;
+    color: #888;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-bottom: 4px;
+    background: #fff;
+}
+
+/* 広告枠は 300x250 固定。読み込めなかった場合も枠だけ残り、モーダル操作は妨げない */
+.admx-spot {
+    width: 300px;
+    height: 250px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.admx-action {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #2c3e50;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+/* モーダル表示中は背面のスクロールを止める */
+html.admx-lock,
+html.admx-lock body {
+    overflow: hidden;
+}
