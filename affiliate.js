@@ -19,55 +19,17 @@
         };
     }
 
+    // 2026-12-26: A8の枠（ペンタロー・デザインポケット・復刻ドットコム）は外し、いつも i-mobile を出す。
+    // A8を戻すときは、git の履歴にある前の SETS を戻す。
     var SETS = {
         // ---------- 300x250 ----------
         rect: [
-            {   // 同人誌印刷のペンタロー
-                name: '同人誌印刷のペンタロー', weight: 25,
-                links: [
-                    a8('4BEBP2+65H9TE+3XUO+BY641',
-                        'https://www28.a8.net/svt/bgt?aid=261008822372&wid=001&eno=01&mid=s00000018384002007000&mc=1', 'www16.a8.net', 300, 250)
-                ]
-            },
-            {   // デザインポケット（イメージナビ）：3種類を均等に
-                name: 'デザインポケット', weight: 25,
-                links: [
-                    a8('4BEBP2+6JROC2+5XDY+62ENL',
-                        'https://www25.a8.net/svt/bgt?aid=261008822396&wid=001&eno=01&mid=s00000027655001019000&mc=1', 'www15.a8.net', 300, 250),
-                    a8('4BEBP2+6JROC2+5XDY+609HT',
-                        'https://www21.a8.net/svt/bgt?aid=261008822396&wid=001&eno=01&mid=s00000027655001009000&mc=1', 'www11.a8.net', 300, 250),
-                    a8('4BEBP2+6JROC2+5XDY+6D4GH',
-                        'https://www24.a8.net/svt/bgt?aid=261008822396&wid=001&eno=01&mid=s00000027655001069000&mc=1', 'www12.a8.net', 300, 250)
-                ]
-            },
-            {   // 復刻ドットコム
-                name: '復刻ドットコム', weight: 25,
-                links: [
-                    a8('4BEBP2+77L0J6+37DC+609HT',
-                        'https://www26.a8.net/svt/bgt?aid=261008822436&wid=001&eno=01&mid=s00000014952001009000&mc=1', 'www14.a8.net', 300, 250)
-                ]
-            },
-            { name: 'i-mobile', weight: 25, imobile: true }
+            { name: 'i-mobile', weight: 100, imobile: true }
         ],
 
         // ---------- 横長バナー（468x60） ----------
-        // デザインポケットは、横長のバナーがないため、含めていない
         banner: [
-            {   // 同人誌印刷のペンタロー
-                name: '同人誌印刷のペンタロー', weight: 25,
-                links: [
-                    a8('4BEBP2+65H9TE+3XUO+BXQOH',
-                        'https://www23.a8.net/svt/bgt?aid=261008822372&wid=001&eno=01&mid=s00000018384002005000&mc=1', 'www12.a8.net', 468, 60)
-                ]
-            },
-            {   // 復刻ドットコム
-                name: '復刻ドットコム', weight: 25,
-                links: [
-                    a8('4BEBP2+77L0J6+37DC+60WN5',
-                        'https://www29.a8.net/svt/bgt?aid=261008822436&wid=001&eno=01&mid=s00000014952001012000&mc=1', 'www15.a8.net', 468, 60)
-                ]
-            },
-            { name: 'i-mobile', weight: 25, imobile: true }
+            { name: 'i-mobile', weight: 100, imobile: true }
         ]
     };
 
